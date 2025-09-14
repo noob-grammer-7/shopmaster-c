@@ -18,6 +18,7 @@ typedef struct
 typedef struct
 {
     char name[40], contact_number[15];
+    char currency[5];
     struct Shop
     {
         int ward;
