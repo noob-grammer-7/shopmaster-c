@@ -5,7 +5,6 @@
 #include <time.h>
 #include <conio.h>
 #include "common_functions.c"
-#include "structures.c"
 
 // global variables
 static char buffer[50];
@@ -30,15 +29,10 @@ void add_product();               // add new product
 void restock_product();           // restock product
 void remove_product();            // remove product
 void update_product();            // update product
-void view_products();             // view products
-void search_product();            // search product
 
 // // supporting functions
-void fetch_all_products();                  // fetch all products
-void get_product_details(Product *);        // get product details
-int generate_product_id();                  // generate product id
-bool fetch_product_details(int, Product *); // fetch product details
-void view_product_details(bool, Product *); // view product details
+void get_product_details(Product *); // get product details
+int generate_product_id();           // generate product id
 
 // sales management
 void sales_management_menu(); // sales management menu
@@ -55,7 +49,6 @@ void update_employee_details();               // update employee's details
 void update_employee_password();              // update employee's password
 
 // // supporting functions
-bool fetch_employee(int, Employee *);       // fetch employee
 int fetch_employees(Employee **);           // fetch employees
 int generate_employee_id();                 // generate employee id
 void get_employee_details(Employee *);      // get employee details
@@ -64,7 +57,8 @@ bool employee_id_existence(int id);         // check for the existence employee 
 
 // finance & reporting
 void finance_and_reporting_menu(); // finance & reporting menu
-void sales_reporting();            // sales reporting
+void show_all_sales();             // show all sales
+void search_sales();               // search sales
 
 // security & settings
 bool login();                      // admin login
@@ -407,6 +401,8 @@ void show_admin_details()
         return;
     }
 
+    printf("ADMIN DETAILS\n\n");
+
     fread(&admin, sizeof(struct Admin), 1, fp);
 
     printf("Username : %s\n\n", admin.username);
@@ -427,6 +423,9 @@ void update_admin_details()
 
     // username
     c_header();
+
+    printf("UPDATE ADMIN DETAILS\n\n");
+
     printf("Enter new username : ");
     fgets(admin.username, sizeof(admin.username), stdin);
     admin.username[strcspn(admin.username, "\n")] = '\0';
@@ -468,6 +467,8 @@ void update_admin_password()
     fetch_admin_credentials(&admin);
 
     c_header();
+
+    printf("UPDATE ADMIN PASSWORD\n\n");
 
     // get old password
     printf("Enter old password : ");
@@ -530,14 +531,22 @@ void update_admin_password()
 // shop menu
 void shop_menu()
 {
+    int i;
     char choice;
+    char options[3][20] = {
+        "Show Details",
+        "Update Details",
+        "Go back",
+    };
 
     while (1)
     {
         c_header();
-        c_show_option(1, "Show Shop Details");
-        c_show_option(2, "Update Shop Details");
-        c_show_option(3, "Go Back");
+
+        for (i = 0; i < 3; i++)
+        {
+            c_show_option(i + 1, options[i]);
+        }
 
         printf("What do you want to do ? [1-3] : ");
         fgets(buffer, sizeof(buffer), stdin);
@@ -743,7 +752,7 @@ void get_shop_details(Shop *ptr)
     printf("\nContact Number      : ");
     fgets(ptr->contact_number, sizeof(ptr->contact_number), stdin);
     ptr->contact_number[strcspn(ptr->contact_number, "\n")] = '\0';
-    
+
     printf("\nCurrency            : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", ptr->currency);
@@ -785,10 +794,10 @@ void inventory_management_menu()
             add_product();
             break;
         case '2':
-            view_products();
+            c_view_products();
             break;
         case '3':
-            search_product();
+            c_search_product();
             break;
         case '4':
             restock_product();
@@ -808,82 +817,6 @@ void inventory_management_menu()
     }
 }
 
-// view all products
-void view_products()
-{
-    FILE *fp;
-    Product *product;
-    int i, product_count = 0;
-
-    c_header();
-
-    fp = fopen("products.txt", "rb");
-
-    if (!fp)
-    {
-        printf("No product has been added yet. Press any key to go back.");
-        getch();
-        return;
-    }
-
-    // read file
-    product = malloc(sizeof(Product));
-
-    if (!product)
-    {
-        perror("\nAn error occurred!");
-        fclose(fp);
-        return;
-    }
-
-    while (fread(&product[product_count], sizeof(Product), 1, fp) == 1)
-    {
-        product_count++;
-
-        Product *tmp = realloc(product, (product_count + 1) * sizeof(Product));
-
-        if (!tmp)
-        {
-            perror("\nAn error occurred!");
-            fclose(fp);
-            return;
-        }
-
-        product = tmp;
-    }
-
-    fclose(fp);
-
-    if (product_count == 0)
-    {
-        printf("No product has been added yet. Press any key to go back.");
-    }
-    else
-    {
-        printf("S.N.   ID       Name                     Price       Qty.\n");
-        for (i = 0; i < product_count; i++)
-        {
-            printf("%-6d %-8d %-24s %-11.2f %-9d\n", i + 1, product[i].id, product[i].name, product[i].price, product[i].quantity);
-        }
-
-        printf("\nPress any key to go back.");
-    }
-
-    getch();
-}
-
-// view product details
-void view_product_details(bool isNew, Product *pro)
-{
-    if (!isNew)
-    {
-        printf("ID       : %d\n\n", pro->id);
-    }
-    printf("Name     : %s\n\n", pro->name);
-    printf("Price    : %0.2f\n\n", pro->price);
-    printf("Quantity : %d\n\n", pro->quantity);
-}
-
 // add new product
 // TODO :: add multiple product
 void add_product()
@@ -898,10 +831,12 @@ void add_product()
 
     get_product_details(&product);
 
+    product.sales_id = 0;
+
     c_header();
 
     printf("PRODUCT DETAILS\n\n");
-    view_product_details(true, &product);
+    c_view_product_details(true, &product);
 
     printf("Are you sure you want to add this product [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -993,7 +928,7 @@ void restock_product()
     }
     else
     {
-        product_found = fetch_product_details(id, &product); // search for product
+        product_found = c_fetch_product_details(id, &product); // search for product
 
         if (!product_found)
         {
@@ -1005,7 +940,7 @@ void restock_product()
             c_header();
 
             printf("PRODUCT DETAILS\n\n");
-            view_product_details(false, &product);
+            c_view_product_details(false, &product);
 
             // get how much quantity to be added to stock
             printf("How much do you want to add? ");
@@ -1068,37 +1003,6 @@ void restock_product()
     getch();
 }
 
-// fetch product details
-bool fetch_product_details(int id, Product *product)
-{
-    FILE *fp;
-    bool product_found = false;
-    Product existing_product;
-
-    fp = fopen("products.txt", "rb");
-
-    if (!fp)
-    {
-        return false;
-    }
-
-    while (fread(&existing_product, sizeof(Product), 1, fp) == 1)
-    {
-        if (existing_product.id == id)
-        {
-            product->id = id;
-            strcpy(product->name, existing_product.name);
-            product->price = existing_product.price;
-            product->quantity = existing_product.quantity;
-            product_found = true;
-            break;
-        }
-    }
-    fclose(fp);
-
-    return product_found;
-}
-
 // update product
 void update_product()
 {
@@ -1118,7 +1022,7 @@ void update_product()
     }
     else
     {
-        product_found = fetch_product_details(product_id, &update_product); // search product
+        product_found = c_fetch_product_details(product_id, &update_product); // search product
 
         if (!product_found)
         {
@@ -1131,7 +1035,7 @@ void update_product()
 
             printf("PRODUCT DETAILS\n\n");
 
-            view_product_details(false, &update_product);
+            c_view_product_details(false, &update_product);
 
             printf("GETTING NEW DETAILS\n\n");
             get_product_details(&update_product);
@@ -1141,7 +1045,7 @@ void update_product()
 
             printf("PRODUCT'S UPDATED DETAILS\n\n");
 
-            view_product_details(false, &update_product);
+            c_view_product_details(false, &update_product);
 
             printf("Are you sure you want to update this product [y/n]? ");
             fgets(buffer, sizeof(buffer), stdin);
@@ -1192,43 +1096,6 @@ void update_product()
     getch();
 }
 
-// search product
-void search_product()
-{
-    Product product;
-    int id;
-    bool product_found = false;
-
-    c_header();
-
-    printf("Enter the product ID : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (sscanf(buffer, "%d", &id) != 1)
-    {
-        perror("Invalid product ID. Press any key to go back.");
-        getch();
-        return;
-    }
-
-    product_found = fetch_product_details(id, &product);
-
-    if (!product_found)
-    {
-        printf("\nCouldn't find the product with the ID : %d. Press any key to go back.", id);
-    }
-    else
-    {
-        c_header();
-        printf("PRODUCT DETAILS\n\n");
-
-        view_product_details(false, &product);
-
-        printf("Press any key to continue.");
-    }
-    getch();
-}
-
 // remove product
 void remove_product()
 {
@@ -1249,7 +1116,7 @@ void remove_product()
     else
     {
         // search product
-        product_found = fetch_product_details(product_id, &product);
+        product_found = c_fetch_product_details(product_id, &product);
 
         if (!product_found)
         {
@@ -1261,7 +1128,7 @@ void remove_product()
 
             printf("PRODUCT DETAILS\n\n");
 
-            view_product_details(false, &product);
+            c_view_product_details(false, &product);
 
             printf("Are you sure you want to remove this product [y/n]? ");
             fgets(buffer, sizeof(buffer), stdin);
@@ -1615,7 +1482,7 @@ void search_employee()
     }
     else
     {
-        exmployee_exists = fetch_employee(id, &employee);
+        exmployee_exists = c_fetch_employee(id, &employee);
 
         if (!exmployee_exists)
         {
@@ -1665,7 +1532,7 @@ void update_employee_details()
         else
         {
             // check for the existence of the employee
-            id_exists = fetch_employee(employee_id, &old_employee);
+            id_exists = c_fetch_employee(employee_id, &old_employee);
 
             if (!id_exists)
             {
@@ -1798,7 +1665,7 @@ void update_employee_password()
         }
         else
         {
-            id_exists = fetch_employee(employee_id, &old_employee); // check for the existence of the product
+            id_exists = c_fetch_employee(employee_id, &old_employee); // check for the existence of the product
 
             if (!id_exists)
             {
@@ -1920,7 +1787,7 @@ void remove_employee()
     }
     else
     {
-        id_exists = fetch_employee(employee_id, &employee);
+        id_exists = c_fetch_employee(employee_id, &employee);
 
         if (!id_exists)
         {
@@ -2112,47 +1979,14 @@ int fetch_employees(Employee **employees)
     return employee_count;
 }
 
-// fetch employee
-bool fetch_employee(int id, Employee *emp)
-{
-    FILE *fp;
-    Employee temp;
-    bool employee_found = false;
-
-    fp = fopen("employees.txt", "rb");
-
-    if (!fp)
-    {
-        return employee_found;
-    }
-
-    while (fread(&temp, sizeof(Employee), 1, fp) == 1)
-    {
-        if (temp.id == id)
-        {
-            employee_found = true;
-            emp->id = id;
-            strcpy(emp->first, temp.first);
-            strcpy(emp->last, temp.last);
-            strcpy(emp->contact_number, temp.contact_number);
-            strcpy(emp->username, temp.username);
-            strcpy(emp->password, temp.password);
-            break;
-        }
-    }
-
-    fclose(fp);
-
-    return employee_found;
-}
-
 // Finance & Reporting
 void finance_and_reporting_menu()
 {
     int i;
     char choice;
-    char options[2][20] = {
-        "Show Sales Report",
+    char options[3][15] = {
+        "Show All Sales",
+        "Search Sales",
         "Go Back",
     };
 
@@ -2160,7 +1994,7 @@ void finance_and_reporting_menu()
 
     printf("FINANCE & REPORTING MENU\n\n");
 
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < 3; i++)
     {
         c_show_option(i + 1, options[i]);
     }
@@ -2168,6 +2002,62 @@ void finance_and_reporting_menu()
     printf("\nYour choice [1-2] : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%c", &choice);
+
+    switch (choice)
+    {
+    case '1':
+        show_all_sales();
+        break;
+    case '2':
+        printf("Search Sales Reports");
+        break;
+    case '3':
+        return;
+    default:
+        printf("\nInvalid choice. Press any key to try again.");
+        getch();
+    }
+}
+
+// show all sales
+void show_all_sales()
+{
+    FILE *fp;
+    int i = 0;
+    float total;
+    Product product;
+
+    fp = fopen("sales.txt", "rb");
+
+    c_header();
+
+    if (!fp)
+    {
+        printf("No sales report found. Press any key to go back.");
+        getch();
+        return;
+    }
+
+    printf("S.N.   ID       Name                     Price    Qty.  Total\n");
+    while (fread(&product, sizeof(Product), 1, fp) == 1)
+    {
+        total = product.price * product.quantity;
+        printf("%-6d %-8d %-24s %-8.2f %-5d %.2f", ++i, product.id, product.name, product.price, product.quantity, total);
+    }
+
+    fclose(fp);
+
+    printf("\n\nEnter any key to go back.");
+
+    getch();
+}
+
+// search search report
+void search_sales()
+{
+    c_header();
+
+    printf("Search sales report!");
 
     getch();
 }

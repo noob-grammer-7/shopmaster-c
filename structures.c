@@ -29,7 +29,22 @@ typedef struct
 // product
 typedef struct
 {
-    int id, quantity;
+    int id, sales_id, quantity;
     char name[30];
     float price;
 } Product;
+
+// sales
+typedef struct
+{
+    int sales_id, customer_id;
+    float tendor, total, change;
+    // date & time
+} Sales;
+
+// customer
+typedef struct
+{
+    int customer_id;
+    char name[30];
+} Customer;
