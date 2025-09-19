@@ -44,7 +44,7 @@ int main()
             else
             {
                 printf("\nLogin failed!\n");
-                getch();
+                break;
             }
         }
         else

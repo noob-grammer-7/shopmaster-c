@@ -11,7 +11,7 @@
 #define INVENTORY_H
 
 // variables
-static char buffer[50];
+char buffer[50];
 
 typedef struct
 {

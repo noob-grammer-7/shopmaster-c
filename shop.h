@@ -128,7 +128,7 @@ bool register_shop()
     {
         printf("\nShop registration failed. Press any key to go back.");
     }
-    
+
     fclose(fp);
 
     getch();

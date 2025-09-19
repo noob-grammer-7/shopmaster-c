@@ -8,6 +8,8 @@
 #define ADMIN_H
 
 // variables
+char buffer[50];
+
 typedef struct
 {
     char username[30];
@@ -73,12 +75,21 @@ bool register_admin()
 // login
 bool log_in_admin()
 {
-    bool login_status = false;
     int try_count = 0;
+    char choice;
+    bool login_status = false, admin_exists;
+
     Admin admin, existing_admin;
 
     // fetch existing admin's credentials
-    fetch_admin_credentials(&existing_admin);
+    admin_exists = fetch_admin_credentials(&existing_admin);
+
+    if (!admin_exists)
+    {
+        printf("\nAdmin has not been registered yet. Press any key to continue.");
+        getch();
+        return login_status;
+    }
 
     while (try_count < 3)
     {
@@ -99,8 +110,14 @@ bool log_in_admin()
 
         if (try_count < 3)
         {
-            printf("\nInvalid credentials! Press any key to try again.");
-            getch();
+            printf("\nInvalid credentials!\n\nDo you want to try again [y/n]? ");
+            fgets(buffer, sizeof(buffer), stdin);
+            sscanf(buffer, " %c", &choice);
+
+            if (choice != 'y' && choice != 'Y')
+            {
+                break;
+            }
         }
     }
 
@@ -379,7 +396,7 @@ bool fetch_admin_credentials(Admin *admin)
 
     if (fp)
     {
-        adminExists = fread(admin, sizeof(Admin), 1, fp) == 1 ? true : false;
+        adminExists = fread(admin, sizeof(Admin), 1, fp) ? true : false;
         fclose(fp);
     }
 

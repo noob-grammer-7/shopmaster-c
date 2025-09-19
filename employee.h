@@ -8,7 +8,7 @@
 #define EMPLOYEE_H
 
 // variables
-static char buffer[50];
+char buffer[50];
 
 typedef struct
 {
@@ -211,26 +211,24 @@ bool employee_id_existence(int id)
 // login
 int log_in_employee()
 {
-    int id = 0, try_count = 0;
+    char choice;
+    int i, id = 0, try_count = 0, employees_count;
     bool employee_existence = false;
 
-    FILE *fp;
-    Employee employee, existing_employee;
+    Employee employee, *employees;
 
-    fp = fopen("employees.txt", "rb");
+    employees_count = fetch_employees(&employees); // fetch all employees
 
-    if (!fp)
+    if (employees_count == 0)
     {
         printf("\nSystem has not been set yet!\n");
-        return 0;
+        return id;
     }
 
     while (try_count < 3)
     {
         try_count++;
         common_header();
-
-        printf("EMPLOYEE LOGIN\n\n");
 
         // get username
         printf("Username : ");
@@ -244,11 +242,11 @@ int log_in_employee()
         sscanf(buffer, "%s", employee.password);
         employee.password[strcspn(employee.password, "\n")] = '\0';
 
-        while (fread(&existing_employee, sizeof(employee), 1, fp))
+        for (i = 0; i < employees_count; i++)
         {
-            if (strcmp(employee.username, existing_employee.username) == 0 && strcmp(employee.password, existing_employee.password) == 0)
+            if (strcmp(employees[i].username, employee.username) == 0 && strcmp(employees[i].password, employee.password) == 0)
             {
-                id = existing_employee.id;
+                id = employees[i].id;
                 employee_existence = true;
                 break;
             }
@@ -258,20 +256,29 @@ int log_in_employee()
         {
             break;
         }
-
-        if (try_count < 3)
-        {
-            printf("\nInvalid credentials. Press any key to try again.");
-            getch();
-            rewind(fp);
-        }
         else
         {
-            printf("\nYou entered your credentials incorrectly 3 times. Exiting the program...\n");
+            printf("\nInvalid Credentials!\n");
+
+            if (try_count < 3)
+            {
+                printf("\nDo you want to try again [y/n]? ");
+                fgets(buffer, sizeof(buffer), stdin);
+                sscanf(buffer, " %c", &choice);
+
+                if (choice != 'y' && choice != 'Y')
+                {
+                    break;
+                }
+            }
+            else
+            {
+                printf("\nYou entered your credentials incorrectly 3 times.\n\nExiting the program.\n");
+                exit(1);
+                break;
+            }
         }
     }
-
-    fclose(fp);
 
     return id;
 }
