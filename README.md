@@ -3,18 +3,17 @@
 
 #### Features
 1. Inventory Management
-   - Add, Remove / Update Stock
+   - Add, View, Update, Restock & Remove Product
    - Track Stock Quantity
    - Search Product [Using ID]
-2. Billing & Transactions
-   - Generate Bills for Customers
-   - Calculate Totals, and Taxes 
-   - Maintain Transaction History
-3. Reports
-   - Daily / Weekly / Monthly Sales
-4. User Management
-   - Admin Login
-   - Employee Login
+2. Report & Searching
+   - Generate, View & Search Invoices
+   - Search & View Daily Sales 
+3. User Management
+   - Add, View, Update & Remove Employee
+   - Add, View & Update Admin
+4. Customer Management
+   - View customers
 
 
 ### More Details
