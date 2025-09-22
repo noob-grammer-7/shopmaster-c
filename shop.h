@@ -30,7 +30,7 @@ bool check_shop_registration();  // check for shop registration
 void get_shop_details(Shop *);   // get shop details
 bool fetch_shop_details(Shop *); // fetch shop details
 void view_shop_details(Shop *);  // view shop details
-bool get_currency(char **);      // get currency
+bool get_currency(char *);       // get currency
 
 // shop menu
 void shop_menu()
@@ -289,7 +289,7 @@ void view_shop_details(Shop *shop)
 }
 
 // get currency
-bool get_currency(char **currency)
+bool get_currency(char *currency)
 {
     Shop shop;
 
@@ -297,24 +297,18 @@ bool get_currency(char **currency)
 
     if (!fp)
     {
+        strcpy(currency, "-");
         return false;
     }
 
     if (fread(&shop, sizeof(Shop), 1, fp) != 1)
     {
+        strcpy(currency, "-");
         fclose(fp);
         return false;
     }
 
-    *currency = malloc(strlen(shop.currency) + 1);
-
-    if (!*currency)
-    {
-        fclose(fp);
-        return false;
-    }
-
-    strcpy(*currency, shop.currency);
+    strcpy(currency, shop.currency);
 
     fclose(fp);
 

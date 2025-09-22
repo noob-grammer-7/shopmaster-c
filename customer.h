@@ -19,7 +19,7 @@ typedef struct
 } Customer;
 
 // function initializations
-bool add_customer(int);                           // add customer
+bool add_customer(Customer);                      // add customer
 void get_customer_details(Customer *);            // get customer details
 void show_customer_details(Customer *);           // show customer detail
 void view_customers();                            // view customers
@@ -31,21 +31,17 @@ void search_customer_menu();                      // search customer menu
 
 // function definitions
 // add customer
-bool add_customer(int sales_id)
+bool add_customer(Customer temp)
 {
-    Customer customer;
     bool status = false;
     FILE *fp = fopen("customers.txt", "ab");
 
     if (!fp)
     {
-        return status;
+        return false;
     }
 
-    customer.sales_id = sales_id;
-    get_customer_details(&customer); // get customer details
-
-    if (fwrite(&customer, sizeof(Customer), 1, fp))
+    if (fwrite(&temp, sizeof(Customer), 1, fp))
     {
         status = true;
     }
@@ -58,7 +54,7 @@ bool add_customer(int sales_id)
 // get customer details
 void get_customer_details(Customer *ptr)
 {
-    printf("GETTING CUSTOMER'S DETAILS\n\n");
+    printf("\nGETTING CUSTOMER'S DETAILS\n\n");
 
     // first name
     printf("First name : ");
@@ -89,7 +85,7 @@ void view_customers()
 
     printf("CUSTOMERS\n\n");
 
-    if (customer_count <= 0)
+    if (customer_count == 0)
     {
         printf("No customers found. Press any key to continue.");
         getchar();
@@ -113,7 +109,8 @@ void view_customers()
 int fetch_customers(Customer **customers)
 {
     long file_size;
-    int customer_count = 0, read_count;
+    int customer_count, read_count;
+    Customer *arr;
 
     FILE *fp = fopen("customers.txt", "rb");
 
@@ -134,7 +131,7 @@ int fetch_customers(Customer **customers)
 
     customer_count = (size_t)file_size / sizeof(Customer);
 
-    Customer *arr = malloc(customer_count * sizeof(Customer));
+    arr = malloc(customer_count * sizeof(Customer));
 
     if (!arr)
     {
@@ -215,8 +212,9 @@ bool delete_customer_by_sales_id(int id)
 {
     int i, customer_count;
     bool customer_exists, deleted = false;
-    Customer customer, *customers;
+
     FILE *fp_write;
+    Customer customer, *customers;
 
     // search customer
     customer_exists = fetch_customer_by_sales_id(id, &customer);

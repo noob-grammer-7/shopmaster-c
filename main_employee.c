@@ -10,8 +10,8 @@
 #include "inventory.h"
 
 // variables
-static char buffer[50];
-static int final_employee_id = 0;
+char buffer[50];
+int final_employee_id = 0;
 
 // functions
 void main_menu(); // main menu

@@ -184,46 +184,48 @@ void reporting_and_search_menu()
 {
     int i;
     char choice, buffer[50];
-    char options[5][26] = {
-        "Search Invoice",
+    char options[6][26] = {
+        "Show all sales",
         "Show Today's Sales Report",
-        "Search Report",
-        "Generate Summaries",
+        "Search Sales Report",
+        "Show Sold Products",
+        "Search Invoice",
         "Go Back",
     };
 
     while (1)
     {
-
         common_header();
 
         printf("REPORTING & SEARCH MENU\n\n");
 
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < 6; i++)
         {
             common_show_option(i + 1, options[i]);
         }
 
-        printf("\nYour choice [1-5] : ");
+        printf("\nYour choice [1-6] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, "%c", &choice);
 
         switch (choice)
         {
         case '1':
-            // search invoice
+            show_all_sales(); // show all sales
             break;
         case '2':
-            // show today's sales report
-            show_all_sales();
+            view_todays_sales_report(); // show today's sales report
             break;
         case '3':
-            // search sales report
+            search_sales_report_menu(); // search sales report menu
             break;
         case '4':
-            // generate summaries
+            show_sold_products(); // show sold products
             break;
         case '5':
+            search_invoice(); // search invoice
+            break;
+        case '6':
             return;
         default:
             printf("\nInvalid choice. Press any key to try again.");
@@ -294,14 +296,12 @@ void employee_management_menu()
 void customer_management_menu()
 {
     int i;
-    int id; // temporary
     char choice;
     char options[5][16] = {
         "View Customers",
         "Search Customer",
         "Delete Customer",
         "Go back",
-        "Add Customer", // temporary
     };
 
     while (1)
@@ -310,7 +310,7 @@ void customer_management_menu()
 
         printf("CUSTOMER MANAGEMENT MENU\n\n");
 
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < 4; i++)
         {
             common_show_option(i + 1, options[i]);
         }
@@ -332,25 +332,9 @@ void customer_management_menu()
             break;
         case '4':
             return;
-        // temporary
-        case '5':
-            common_header();
-
-            printf("Enter sales id : ");
-            fgets(buffer, sizeof(buffer), stdin);
-            if (!sscanf(buffer, "%d", &id))
-            {
-                printf("Invalid input!");
-            }
-            else
-            {
-                add_customer(id);
-            }
-            break;
-
         default:
             printf("\nInvalid choice. Press any key to try again.");
-            getch();
+            getchar();
         }
     }
 
