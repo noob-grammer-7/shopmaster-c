@@ -38,18 +38,17 @@ void view_admin_details(Admin *);      // view admin details
 // register admin
 bool register_admin()
 {
-    FILE *fp;
-    char buffer[50];
     bool registration_status = false;
+
     Admin admin;
 
-    fp = fopen("admin.txt", "wb");
+    FILE *fp = fopen("admin.txt", "wb");
 
     common_header();
 
     if (!fp)
     {
-        printf("\nCouldn't register admin. Press any key to continue.");
+        printf("\nCouldn't register admin. Press enter key to continue.");
         return registration_status;
     }
 
@@ -57,13 +56,15 @@ bool register_admin()
 
     get_admin_credentials(&admin); // get username and password
 
+    // get first name
     printf("\nFirst name : ");
     fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", admin.first); // get first name
+    sscanf(buffer, "%s", admin.first);
 
+    // get first name
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", admin.last); // get first name
+    sscanf(buffer, "%s", admin.last);
 
     registration_status = fwrite(&admin, sizeof(admin), 1, fp) == 1 ? true : false; // write to the file
 
@@ -86,8 +87,8 @@ bool log_in_admin()
 
     if (!admin_exists)
     {
-        printf("\nAdmin has not been registered yet. Press any key to continue.");
-        getch();
+        printf("\nAdmin has not been registered yet. Press enter key to continue.");
+        getchar();
         return login_status;
     }
 
@@ -96,11 +97,9 @@ bool log_in_admin()
         try_count++;
 
         common_header();
-
         printf("ADMIN LOGIN\n\n");
 
-        // get admin credentials
-        get_admin_credentials(&admin);
+        get_admin_credentials(&admin); // get admin credentials
 
         if (strcmp(admin.username, existing_admin.username) == 0 && strcmp(admin.password, existing_admin.password) == 0)
         {
@@ -128,7 +127,7 @@ bool log_in_admin()
 void admin_profile_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[4][16] = {
         "Show Details",
         "Update Details",
@@ -147,26 +146,27 @@ void admin_profile_menu()
             common_show_option(i + 1, options[i]);
         }
 
+        // get user choice
         printf("\nYour choice [1-4] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            show_admin_details();
+            show_admin_details(); // show admin details
             break;
         case '2':
-            update_admin_details();
+            update_admin_details(); // update admin details
             break;
         case '3':
-            update_admin_password();
+            update_admin_password(); // update admin password
             break;
         case '4':
             return;
         default:
-            printf("\nInvalid choice! Press any key to try again");
-            getch();
+            printf("\nInvalid choice! Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -174,25 +174,24 @@ void admin_profile_menu()
 // show admin details
 void show_admin_details()
 {
-    bool admin_exists;
     Admin admin;
 
-    admin_exists = fetch_admin_credentials(&admin);
+    bool admin_exists = fetch_admin_credentials(&admin);
 
     common_header();
 
     if (admin_exists)
     {
         printf("ADMIN DETAILS\n\n");
-        view_admin_details(&admin);
+        view_admin_details(&admin); // view admin details
     }
     else
     {
         printf("\nCouln't find admin details. ");
     }
 
-    printf("Press any key to go back.");
-    getch();
+    printf("Press enter key to continue.");
+    getchar();
 }
 
 // update admin account details
@@ -200,18 +199,17 @@ void update_admin_details()
 {
     FILE *fp;
     Admin admin;
-    char choice, buffer[50];
+    char choice;
 
-    fetch_admin_credentials(&admin); // fetch old details
+    fetch_admin_credentials(&admin); // fetch admin's old details
 
     common_header();
 
-    // show old details
-    view_admin_details(&admin);
+    view_admin_details(&admin); // show old details
 
-    // get new details
     printf("\nGETTING ADMIN'S NEW DETAILS\n\n");
 
+    // get new details
     // username
     printf("Username   : ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -227,39 +225,44 @@ void update_admin_details()
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.last);
 
-    // show new details
     common_header();
-
     printf("NEW DETAILS\n\n");
 
-    view_admin_details(&admin);
+    view_admin_details(&admin); // view admin's new details
 
     // ask user for confirmation
     printf("Are you sure you want to update your details [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%c", &choice);
+    sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nAdmin details updation cancelled. Press any key to continue.");
+        printf("\nAdmin details updation cancelled. Press enter key to continue.");
     }
     else
     {
         fp = fopen("admin.txt", "wb");
 
-        if (fwrite(&admin, sizeof(Admin), 1, fp) == 1)
+        if (!fp)
         {
-            printf("\nAdmin details updated successfully. Press any key to continue.");
+            printf("\nCouldn't update account details/ Press enter key to continue.");
         }
         else
         {
-            printf("\nCouldn't update account details/ Press any key to continue.");
+            if (fwrite(&admin, sizeof(Admin), 1, fp))
+            {
+                printf("\nAdmin details updated successfully. Press enter key to continue.");
+            }
+            else
+            {
+                printf("\nCouldn't update account details/ Press enter key to continue.");
+            }
         }
 
         fclose(fp);
     }
 
-    getch();
+    getchar();
 }
 
 // update admin password
@@ -267,8 +270,9 @@ void update_admin_password()
 {
     FILE *fp;
     Admin admin;
+
     bool adminExists;
-    char buffer[50], password[50], password_confirmation[50];
+    char password[50], password_confirmation[50];
 
     common_header();
 
@@ -282,21 +286,20 @@ void update_admin_password()
 
     if (!adminExists)
     {
-        printf("\nCouldn't find admin account. Press any key to continue.");
-        getch();
+        printf("\nCouldn't find admin account. Press enter key to continue.");
+        getchar();
         return;
     }
 
     // compare old password
     if (strcmp(password, admin.password) != 0)
     {
-        printf("\nInvalid password. Press any key to continue.");
-        getch();
+        printf("\nInvalid password. Press enter key to continue.");
+        getchar();
         return;
     }
 
     common_header();
-
     printf("UPDATE ADMIN PASSWORD\n\n");
 
     // get new password
@@ -312,8 +315,8 @@ void update_admin_password()
     // check if new & old passwords are same
     if (strcmp(password, admin.password) == 0)
     {
-        printf("\nYou entered new password same as old one. Press any key to go continue.");
-        getch();
+        printf("\nYou entered new password same as old one. Press enter key to go continue.");
+        getchar();
         return;
     }
 
@@ -321,7 +324,7 @@ void update_admin_password()
     if (strcmp(password, password_confirmation) != 0)
     {
         printf("\nNew passwords must be same!");
-        getch();
+        getchar();
         return;
     }
 
@@ -330,29 +333,36 @@ void update_admin_password()
 
     fp = fopen("admin.txt", "wb");
 
-    if (fwrite(&admin, sizeof(Admin), 1, fp) == 1)
+    if (!fp)
     {
-        printf("\nPassword updated successfully. Press any key to continue.");
+        printf("\nPassword could't be updated. Press enter key to continue.");
     }
     else
     {
-        printf("\nPassword could't be updated. Press any key to continue.");
+        if (fwrite(&admin, sizeof(Admin), 1, fp) == 1)
+        {
+            printf("\nPassword updated successfully. Press enter key to continue.");
+        }
+        else
+        {
+            printf("\nPassword could't be updated. Press enter key to continue.");
+        }
     }
 
     fclose(fp);
 
-    getch();
+    getchar();
 }
 
 // supporting functions
 // check if admin has been registered
 bool check_admin_registration()
 {
-    FILE *fp;
-    Admin admin;
     bool admin_registration = false;
 
-    fp = fopen("admin.txt", "rb");
+    Admin admin;
+
+    FILE *fp = fopen("admin.txt", "rb");
 
     if (!fp)
     {
@@ -360,7 +370,7 @@ bool check_admin_registration()
     }
     else
     {
-        if (fread(&admin, sizeof(admin), 1, fp) == 1)
+        if (fread(&admin, sizeof(admin), 1, fp))
         {
             admin_registration = true;
         }
@@ -374,8 +384,6 @@ bool check_admin_registration()
 // get admin credentials
 void get_admin_credentials(Admin *admin)
 {
-    char buffer[50];
-
     // username
     printf("Username   : ");
     fgets(buffer, sizeof(buffer), stdin);

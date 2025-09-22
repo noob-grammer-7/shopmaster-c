@@ -3,17 +3,33 @@
 
 #### Features
 1. Inventory Management
-   - Add, View, Update, Restock & Remove Product
-   - Track Stock Quantity
+   - Add Product
+   - View Product
+   - Update Product
+   - Restock Product
+   - Remove Product
    - Search Product [Using ID]
 2. Report & Searching
-   - Generate, View & Search Invoices
-   - Search & View Daily Sales 
+   - View All Sale
+   - View Today's Sales Report
+   - Search Sales Report
+     - Annual
+     - Monthly
+     - Daily
+   - Search Invoices 
 3. User Management
-   - Add, View, Update & Remove Employee
-   - Add, View & Update Admin
+   - Admin
+     - Add
+     - Update Details
+   - Employee
+     - Add
+     - Update Details
+     - Update Password
+     - Remove Employee
 4. Customer Management
    - View customers
+   - Search Customer using Sales ID
+   - Remove Customer using Saled ID
 
 
 ### More Details

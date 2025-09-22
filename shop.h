@@ -7,6 +7,8 @@
 #ifndef SHOP_H
 #define SHOP_H
 
+char buffer[50];
+
 // variables
 typedef struct
 {
@@ -20,13 +22,11 @@ typedef struct
 } Shop;
 
 // main functions
-void shop_menu();           // shop menu
-bool register_shop();       // shop registration
-void show_shop_details();   // show shop details
-void update_shop_details(); // update shop details
-
-// supporting functions
+void shop_menu();                // shop menu
 bool check_shop_registration();  // check for shop registration
+bool register_shop();            // shop registration
+void show_shop_details();        // show shop details
+void update_shop_details();      // update shop details
 void get_shop_details(Shop *);   // get shop details
 bool fetch_shop_details(Shop *); // fetch shop details
 void view_shop_details(Shop *);  // view shop details
@@ -36,7 +36,7 @@ bool get_currency(char *);       // get currency
 void shop_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[3][20] = {
         "Show Details",
         "Update Details",
@@ -56,21 +56,21 @@ void shop_menu()
 
         printf("Your choice [1-3] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            show_shop_details();
+            show_shop_details(); // show shop details
             break;
         case '2':
-            update_shop_details();
+            update_shop_details(); // update shop details
             break;
         case '3':
             return;
         default:
-            printf("Invalid choice. Press any key to try again.");
-            getch();
+            printf("Invalid choice. Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -78,15 +78,15 @@ void shop_menu()
 // check shop registration
 bool check_shop_registration()
 {
-    FILE *fp;
-    Shop shop;
     bool is_shop_registered = false;
 
-    fp = fopen("shop.txt", "rb");
+    Shop shop;
+
+    FILE *fp = fopen("shop.txt", "rb");
 
     if (fp)
     {
-        if (fread(&shop, sizeof(Shop), 1, fp) == 1)
+        if (fread(&shop, sizeof(Shop), 1, fp))
         {
             is_shop_registered = true;
         }
@@ -101,6 +101,7 @@ bool register_shop()
 {
     FILE *fp;
     Shop shop;
+
     bool shop_registered = false;
 
     common_header();
@@ -114,24 +115,24 @@ bool register_shop()
 
     if (!fp)
     {
-        printf("\nShop registration failed. Press any key to go back.");
-        getch();
+        printf("\nShop registration failed. Press enter key to go back.");
+        getchar();
         return false;
     }
 
-    if (fwrite(&shop, sizeof(Shop), 1, fp) == 1)
+    if (fwrite(&shop, sizeof(Shop), 1, fp))
     {
         shop_registered = true;
-        printf("\nShop registered successfully. Press any key to continue...");
+        printf("\nShop registered successfully. Press enter key to continue...");
     }
     else
     {
-        printf("\nShop registration failed. Press any key to go back.");
+        printf("\nShop registration failed. Press enter key to go back.");
     }
 
     fclose(fp);
 
-    getch();
+    getchar();
 
     return shop_registered;
 }
@@ -140,6 +141,7 @@ bool register_shop()
 void show_shop_details()
 {
     Shop shop;
+
     bool status = fetch_shop_details(&shop); // fetch shop details
 
     common_header();
@@ -148,48 +150,49 @@ void show_shop_details()
 
     if (!status)
     {
-        printf("Shop details not found. Press any key to go back...");
+        printf("Shop details not found. Press enter key to go back...");
     }
     else
     {
-        view_shop_details(&shop);
+        view_shop_details(&shop); // view shop details
 
-        printf("Press any key to go back.");
+        printf("Press enter key to go back.");
     }
 
-    getch();
+    getchar();
 }
 
 // update shop detail
 void update_shop_details()
 {
+    char choice;
+
     FILE *fp;
     Shop shop;
-    char choice, buffer[50];
 
     // show shop's old details
     common_header();
-    fetch_shop_details(&shop);
-    view_shop_details(&shop);
+    fetch_shop_details(&shop); // fetch shop details
+    view_shop_details(&shop);  // view shop details
 
     // get shop's new details
     printf("\nGETTING SHOP'S NEW DETAILS\n");
-    get_shop_details(&shop);
+    get_shop_details(&shop); // get shop's new details
 
     // show shop's new details
     common_header();
     printf("SHOP'S NEW DETAILS\n\n");
-    view_shop_details(&shop);
+    view_shop_details(&shop); // view shop's new details
 
     // ask user for updation confirmation
     printf("Are you sure you want to update the shop details [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%c", &choice);
+    sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("Shop details updation cancelled. Press any key to go back...");
-        getch();
+        printf("Shop details updation cancelled. Press enter key to go back...");
+        getchar();
         return;
     }
 
@@ -198,28 +201,27 @@ void update_shop_details()
 
     if (!fp)
     {
-        printf("Shop detail updation failed. Press any key to go back.");
+        printf("Shop detail updation failed. Press enter key to go back.");
     }
     else
     {
         if (fwrite(&shop, sizeof(Shop), 1, fp))
         {
-            printf("\nShop details updated successfully. Press any key to go back.");
+            printf("\nShop details updated successfully. Press enter key to go back.");
         }
         else
         {
-            printf("\nShop details updation failed. Press any key to go back.");
+            printf("\nShop details updation failed. Press enter key to go back.");
         }
         fclose(fp);
     }
-    getch();
+
+    getchar();
 }
 
 // get shop details
 void get_shop_details(Shop *ptr)
 {
-    char buffer[50];
-
     // name
     printf("\nName                : ");
     fgets(ptr->name, sizeof(ptr->name), stdin);
@@ -236,12 +238,19 @@ void get_shop_details(Shop *ptr)
     ptr->vdc_municipality[strcspn(ptr->vdc_municipality, "\n")] = '\0';
 
     // address :: ward
-    printf("\nWard                : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    if (sscanf(buffer, "%d", &ptr->ward) != 1)
+    while (1)
     {
-        printf("\nInvalid ward number!\n");
-        ptr->ward = 0;
+        printf("\nWard                : ");
+        fgets(buffer, sizeof(buffer), stdin);
+
+        if (sscanf(buffer, "%d", &ptr->ward))
+        {
+            break;
+        }
+        else
+        {
+            printf("\nInvalid ward number! Enter again.\n");
+        }
     }
 
     // address :: district
@@ -265,6 +274,7 @@ void get_shop_details(Shop *ptr)
 bool fetch_shop_details(Shop *ptr)
 {
     bool shop_fetched = false;
+
     FILE *fp = fopen("shop.txt", "rb");
 
     if (fp)
@@ -301,7 +311,7 @@ bool get_currency(char *currency)
         return false;
     }
 
-    if (fread(&shop, sizeof(Shop), 1, fp) != 1)
+    if (!fread(&shop, sizeof(Shop), 1, fp))
     {
         strcpy(currency, "-");
         fclose(fp);

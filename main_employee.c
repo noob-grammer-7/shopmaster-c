@@ -18,7 +18,7 @@ void main_menu(); // main menu
 
 int main()
 {
-    final_employee_id = log_in_employee();
+    final_employee_id = log_in_employee();  // login and set employee id
 
     if (final_employee_id != 0)
     {
@@ -53,30 +53,30 @@ void main_menu()
 
         printf("\nYour choice [1-5] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            sell_product();
+            sell_product(); // sell product
             break;
         case '2':
-            search_product();
+            search_product(); // search product
             break;
         case '3':
-            view_products(false);
+            view_products(false); // view all products
             break;
         case '4':
-            view_todays_sales_report();
+            view_todays_sales_report(); // view today's sales report
             break;
         case '5':
-            employee_profile(final_employee_id);
+            employee_profile(final_employee_id); // show employee profile
             break;
         case '6':
             return;
         default:
-            printf("\nInvalid choice! Press any key to try again.");
-            getch();
+            printf("\nInvalid choice! Press enter key to try again.");
+            getchar();
         }
     }
 }

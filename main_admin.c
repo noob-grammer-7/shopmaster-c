@@ -13,6 +13,9 @@
 #include "inventory.h"
 #include "shop.h"
 
+// variables
+char buffer[50];
+
 // menus
 void admin_main_menu();           // main menu
 void inventory_management_menu(); // inventory management menu
@@ -35,7 +38,7 @@ int main()
                 {
                     if (!register_shop())
                     {
-                        exit(0);
+                        exit(1);
                     }
                 }
 
@@ -49,19 +52,19 @@ int main()
         }
         else
         {
-            register_admin() ? printf("\nAdmin registration successful. Press any key to login.") : printf("\nAdmin registration failed!");
-            getch();
+            register_admin() ? printf("\nAdmin registration successful. Press enter key to login.") : printf("\nAdmin registration failed!");
+            getchar();
         }
     }
 
-    return 1;
+    return 0;
 }
 
 // main menu
 void admin_main_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[7][21] = {
         "Inventory Management",
         "Reporting & Search",
@@ -86,33 +89,33 @@ void admin_main_menu()
         // get user input
         printf("\nYour choice [1-6] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            inventory_management_menu();
+            inventory_management_menu(); // inventory management menu
             break;
         case '2':
-            reporting_and_search_menu();
+            reporting_and_search_menu(); // reporting & search menu
             break;
         case '3':
-            employee_management_menu();
+            employee_management_menu(); // employee management menu
             break;
         case '4':
-            customer_management_menu();
+            customer_management_menu(); // customer management menu
             break;
         case '5':
-            admin_profile_menu();
+            admin_profile_menu(); // admin profile menu
             break;
         case '6':
-            shop_menu();
+            shop_menu(); // shop menu
             break;
         case '7':
             exit(0);
         default:
-            printf("\nInvalid choice! Press any key to try again");
-            getch();
+            printf("\nInvalid choice! Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -121,14 +124,14 @@ void admin_main_menu()
 void inventory_management_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[8][24] = {
         "Add Product",
         "View Available Products",
         "View All Products",
         "Search Product",
         "Restock Product",
-        "Update Product",
+        "Update Product Details",
         "Remove Product",
         "Go back",
     };
@@ -145,36 +148,36 @@ void inventory_management_menu()
 
         printf("\nYour choice [1-5] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            add_product();
+            add_product(); // add product
             break;
         case '2':
-            view_products(false);
+            view_products(false); // view available products
             break;
         case '3':
-            view_products(true);
+            view_products(true); // view all products
             break;
         case '4':
-            search_product();
+            search_product(); // search product
             break;
         case '5':
-            restock_product();
+            restock_product(); // restock product
             break;
         case '6':
-            update_product();
+            update_product(); // update product details
             break;
         case '7':
-            remove_product();
+            remove_product(); // remove product
             break;
         case '8':
             return;
         default:
-            printf("\nInvalid choice. Press any key to try again.");
-            getch();
+            printf("\nInvalid choice. Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -183,7 +186,7 @@ void inventory_management_menu()
 void reporting_and_search_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[6][26] = {
         "Show all sales",
         "Show Today's Sales Report",
@@ -206,7 +209,7 @@ void reporting_and_search_menu()
 
         printf("\nYour choice [1-6] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
@@ -228,8 +231,8 @@ void reporting_and_search_menu()
         case '6':
             return;
         default:
-            printf("\nInvalid choice. Press any key to try again.");
-            getch();
+            printf("\nInvalid choice. Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -238,7 +241,7 @@ void reporting_and_search_menu()
 void employee_management_menu()
 {
     int i;
-    char choice, buffer[50];
+    char choice;
     char options[7][25] = {
         "Add Employee",
         "View Employees",
@@ -261,33 +264,33 @@ void employee_management_menu()
 
         printf("\nYour choice [1-6] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            add_employee();
+            add_employee(); // add new employee
             break;
         case '2':
-            view_employees();
+            view_employees(); // view all employee
             break;
         case '3':
-            search_employee();
+            search_employee(); // search employee
             break;
         case '4':
-            update_employee_details();
+            update_employee_details(); // update employee details
             break;
         case '5':
-            update_employee_password();
+            update_employee_password(); // update employee password
             break;
         case '6':
-            remove_employee();
+            remove_employee(); // ewmove employee
             break;
         case '7':
             return;
         default:
-            printf("\nInvalid choice. Press any key to try again.");
-            getch();
+            printf("\nInvalid choice! Press enter key to try again.");
+            getchar();
         }
     }
 }
@@ -297,7 +300,7 @@ void customer_management_menu()
 {
     int i;
     char choice;
-    char options[5][16] = {
+    char options[4][16] = {
         "View Customers",
         "Search Customer",
         "Delete Customer",
@@ -317,26 +320,26 @@ void customer_management_menu()
 
         printf("Your choice [1-5] : ");
         fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%c", &choice);
+        sscanf(buffer, " %c", &choice);
 
         switch (choice)
         {
         case '1':
-            view_customers();
+            view_customers(); // view all customers
             break;
         case '2':
-            search_customer_menu();
+            search_customer_menu(); // search customer menu
             break;
         case '3':
-            delete_customer_menu();
+            delete_customer_menu(); // delete customer menu
             break;
         case '4':
             return;
         default:
-            printf("\nInvalid choice. Press any key to try again.");
+            printf("\nInvalid choice. Press enter key to try again.");
             getchar();
         }
     }
 
-    getch();
+    getchar();
 }

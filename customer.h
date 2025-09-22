@@ -11,7 +11,7 @@ char buffer[50];
 typedef struct
 {
     int sales_id;
-    struct Name
+    struct
     {
         char first[30];
         char last[30];
@@ -34,6 +34,7 @@ void search_customer_menu();                      // search customer menu
 bool add_customer(Customer temp)
 {
     bool status = false;
+
     FILE *fp = fopen("customers.txt", "ab");
 
     if (!fp)
@@ -79,15 +80,15 @@ void show_customer_details(Customer *ptr)
 void view_customers()
 {
     Customer *customers = NULL;
+
     int i, customer_count = fetch_customers(&customers);
 
     common_header();
-
     printf("CUSTOMERS\n\n");
 
     if (customer_count == 0)
     {
-        printf("No customers found. Press any key to continue.");
+        printf("No customers found. Press enter key to continue.");
         getchar();
         return;
     }
@@ -99,9 +100,10 @@ void view_customers()
         printf("%-8d %-12d %s %s\n", i + 1, customers[i].sales_id, customers[i].first, customers[i].last);
     }
 
-    printf("\nPress any key to continue.");
+    printf("\nPress enter key to continue.");
 
     free(customers);
+
     getchar();
 }
 
@@ -110,6 +112,7 @@ int fetch_customers(Customer **customers)
 {
     long file_size;
     int customer_count, read_count;
+
     Customer *arr;
 
     FILE *fp = fopen("customers.txt", "rb");
@@ -119,9 +122,9 @@ int fetch_customers(Customer **customers)
         return 0;
     }
 
-    fseek(fp, 0, SEEK_END);
-    file_size = ftell(fp);
-    rewind(fp);
+    fseek(fp, 0, SEEK_END); // move file pointer to the end of the file
+    file_size = ftell(fp);  // get file size
+    rewind(fp);             // move file pointer to the beginning of the file
 
     if (file_size < 0)
     {
@@ -140,6 +143,7 @@ int fetch_customers(Customer **customers)
     }
 
     read_count = fread(arr, sizeof(Customer), customer_count, fp);
+
     fclose(fp);
 
     if (read_count != customer_count)
@@ -149,14 +153,16 @@ int fetch_customers(Customer **customers)
     }
 
     *customers = arr;
+
     return (int)customer_count;
 }
 
 // fetch customer by sales id
 bool fetch_customer_by_sales_id(int id, Customer *ptr)
 {
-    Customer temp;
     bool status = false;
+
+    Customer temp;
 
     FILE *fp = fopen("customers.txt", "rb");
 
@@ -187,24 +193,28 @@ void delete_customer_menu()
 
     common_header();
 
+    printf("DELETE CUSTOMER\n\n");
+
+    // get sales id
     printf("Enter sales id : ");
     fgets(buffer, sizeof(buffer), stdin);
+
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid input. Press any key to continue.");
+        printf("\nInvalid input. Press enter key to continue.");
     }
     else
     {
-        if (delete_customer_by_sales_id(id))
+        if (delete_customer_by_sales_id(id)) // delete customer by sales id
         {
-            printf("\nCustomer deleted successfully. Press any key to continue.");
+            printf("\nCustomer deleted successfully. Press enter key to continue.");
         }
         else
         {
-            printf("\nCouldn't find customer. Press any key to continue.");
+            printf("\nCouldn't find customer. Press enter key to continue.");
         }
     }
-    getch();
+    getchar();
 }
 
 // delete customer by sales id
@@ -216,16 +226,14 @@ bool delete_customer_by_sales_id(int id)
     FILE *fp_write;
     Customer customer, *customers;
 
-    // search customer
-    customer_exists = fetch_customer_by_sales_id(id, &customer);
+    customer_exists = fetch_customer_by_sales_id(id, &customer); // search customer if exists
 
     if (!customer_exists)
     {
         return false;
     }
 
-    // deletion process
-    customer_count = fetch_customers(&customers);
+    customer_count = fetch_customers(&customers); // fetch customers
 
     fp_write = fopen("new_customers.txt", "wb");
 
@@ -249,6 +257,7 @@ bool delete_customer_by_sales_id(int id)
     }
 
     deleted = false;
+
     if (remove("customers.txt") == 0)
     {
         if (rename("new_customers.txt", "customers.txt") == 0)
@@ -273,34 +282,40 @@ void search_customer_menu()
 {
     int id;
     bool status;
+
     Customer customer;
 
     common_header();
 
+    printf("SEARCH CUSTOMER\n\n");
+
+    // get sales id
     printf("Enter the sales ID : ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid sales id. Press any key to continue.");
-        getch();
+        printf("\nInvalid sales id. Press enter key to continue.");
+        getchar();
         return;
     }
 
-    status = fetch_customer_by_sales_id(id, &customer);
+    status = fetch_customer_by_sales_id(id, &customer); // fetch customer by sales id if exists
 
     if (!status)
     {
-        printf("\nCouldn't find customer. Press any key to continue.");
-        getch();
+        printf("\nCouldn't find customer. Press enter key to continue.");
+        getchar();
         return;
     }
 
     // show customer details
     common_header();
-    show_customer_details(&customer);
+    show_customer_details(&customer); // show customer details
+
     printf("Enter any key to continue.");
-    getch();
+
+    getchar();
 }
 
 #endif

@@ -86,17 +86,15 @@ void add_product()
     do
     {
         common_header();
-
         printf("ADD NEW PRODUCT\n\n");
 
-        get_product_details(&product);
+        get_product_details(&product); // get product details
 
         product.sales_id = 0;
 
         common_header();
-
         printf("PRODUCT DETAILS\n\n");
-        view_product_details(true, &product);
+        view_product_details(true, &product); // view product details
 
         printf("Are you sure you want to add this product [y/n]? ");
         fgets(buffer, sizeof(buffer), stdin);
@@ -104,8 +102,8 @@ void add_product()
 
         if (choice != 'y' && choice != 'Y')
         {
-            printf("\nProduct addition cancelled. Press any key to continue.");
-            getch();
+            printf("\nProduct addition cancelled. Press enter key to continue.");
+            getchar();
             return;
         }
 
@@ -116,8 +114,8 @@ void add_product()
 
         if (!fp)
         {
-            printf("\nProduct couldn't be added. Press any key to continue.");
-            getch();
+            printf("\nProduct couldn't be added. Press enter key to continue.");
+            getchar();
             return;
         }
 
@@ -127,10 +125,11 @@ void add_product()
         }
         else
         {
-            printf("\nProduct couldn't be added. Press any key to continue.");
-            getch();
+            printf("\nProduct couldn't be added. Press enter key to continue.");
+            getchar();
             return;
         }
+
         fclose(fp);
 
         // ask use if they want to add another product
@@ -150,6 +149,7 @@ void get_product_details(Product *ptr)
 {
     bool valid;
 
+    // get name
     printf("Name      : ");
     fgets(ptr->name, sizeof(ptr->name), stdin);
     ptr->name[strcspn(ptr->name, "\n")] = '\0';
@@ -161,7 +161,7 @@ void get_product_details(Product *ptr)
 
         if (fgets(buffer, sizeof(buffer), stdin))
         {
-            if (sscanf(buffer, "%f", &ptr->price) == 1)
+            if (sscanf(buffer, "%f", &ptr->price))
             {
                 valid = true;
             }
@@ -172,13 +172,15 @@ void get_product_details(Product *ptr)
         }
     } while (!valid);
 
+    // get quantity
     do
     {
         valid = false;
+
         printf("\nQuantity  : ");
         if (fgets(buffer, sizeof(buffer), stdin))
         {
-            if (sscanf(buffer, "%d", &ptr->quantity) == 1)
+            if (sscanf(buffer, "%d", &ptr->quantity))
             {
                 valid = true;
             }
@@ -193,12 +195,10 @@ void get_product_details(Product *ptr)
 // generate product id
 int generate_product_id()
 {
-    FILE *fp;
-
     long file_size;
     int product_count;
 
-    fp = fopen("products.txt", "rb");
+    FILE *fp = fopen("products.txt", "rb");
 
     if (!fp)
     {
@@ -224,19 +224,23 @@ void update_product()
 {
     FILE *fp_read, *fp_write;
     Product product, update_product;
+
     int product_id;
     char choice;
     bool product_found, updated = false;
 
     common_header();
 
+    printf("UPDATE PRODUCT\n\n");
+
+    // get product details
     printf("Enter the product ID to update : ");
     fgets(buffer, sizeof(buffer), stdin);
 
-    if (sscanf(buffer, "%d", &product_id) != 1)
+    if (!sscanf(buffer, "%d", &product_id))
     {
         printf("\nInvalid product ID. Enter any key to continue.");
-        getch();
+        getchar();
         return;
     }
 
@@ -244,32 +248,32 @@ void update_product()
 
     if (!product_found)
     {
-        printf("\nNo product found with this ID. Press any key to continue.");
-        getch();
+        printf("\nNo product found with this ID. Press enter key to continue.");
+        getchar();
         return;
     }
 
     // show product details
     common_header();
     printf("PRODUCT DETAILS\n\n");
-    view_product_details(false, &update_product);
+    view_product_details(false, &update_product); // view product details
 
     // get new details
     printf("GETTING NEW DETAILS\n\n");
-    get_product_details(&update_product);
+    get_product_details(&update_product); // get product details
 
     // show new details
     common_header();
     printf("PRODUCT'S UPDATED DETAILS\n\n");
-    view_product_details(false, &update_product);
+    view_product_details(false, &update_product); // view product's new details
 
     printf("Are you sure you want to update this product [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, " %c", &choice))
     {
-        printf("\nInvalid choice. Press any key to continue..");
-        getch();
+        printf("\nInvalid choice. Press enter key to continue..");
+        getchar();
         return;
     }
 
@@ -279,7 +283,7 @@ void update_product()
 
     if (!fp_read || !fp_write)
     {
-        printf("\nAn error occurred. Press any key to continue.");
+        printf("\nAn error occurred. Press enter key to continue.");
 
         if (fp_read)
         {
@@ -314,10 +318,10 @@ void update_product()
             remove("updated_products.txt");
         }
 
-        updated ? printf("\nProduct updated successfully. Press any key to continue.") : printf("\nCouldn't update product details. Press any key to continue.");
+        updated ? printf("\nProduct updated successfully. Press enter key to continue.") : printf("\nCouldn't update product details. Press enter key to continue.");
     }
 
-    getch();
+    getchar();
 }
 
 // restock product
@@ -330,17 +334,16 @@ void restock_product()
     Product product, existing_product;
 
     common_header();
-
     printf("RESTOCK PRODUCT\n\n");
 
-    printf("Enter product ID : ");
-
     // get product details
+    printf("Enter product ID : ");
     fgets(buffer, sizeof(buffer), stdin); // get product id
-    if (sscanf(buffer, "%d", &id) != 1)
+
+    if (!sscanf(buffer, "%d", &id))
     {
         printf("\nInvalid product ID.");
-        getch();
+        getchar();
         return;
     }
 
@@ -348,16 +351,16 @@ void restock_product()
 
     if (!product_found)
     {
-        printf("\nProduct not found with this ID. Press any key to continue.");
-        getch();
+        printf("\nProduct not found with this ID. Press enter key to continue.");
+        getchar();
         return;
     }
 
     // show product details
     common_header();
-
     printf("PRODUCT DETAILS\n\n");
-    view_product_details(false, &product);
+
+    view_product_details(false, &product); // view product details
 
     // get how much quantity to be added to stock
     printf("How much do you want to add? ");
@@ -365,16 +368,16 @@ void restock_product()
 
     if (!sscanf(buffer, "%d", &quantity))
     {
-        printf("\nInvalid quantity. Press any key to continue.");
-        getch();
+        printf("\nInvalid quantity. Press enter key to continue.");
+        getchar();
         return;
     }
 
     // stock must be greater than 0
     if (quantity <= 0)
     {
-        printf("\nInvalid product quantity. Press any key to continue");
-        getch();
+        printf("\nInvalid product quantity. Press enter key to continue");
+        getchar();
         return;
     }
 
@@ -398,7 +401,8 @@ void restock_product()
         }
 
         printf("\nAn error occurred!");
-        getch();
+        getchar();
+
         return;
     }
 
@@ -423,9 +427,9 @@ void restock_product()
         remove("new_products.txt");
     }
 
-    updated ? printf("\nStock updated successfully. Press any key to continue.") : printf("\nCouldn't update stock. Press any key to continue.");
+    updated ? printf("\nStock updated successfully. Press enter key to continue.") : printf("\nCouldn't update stock. Press enter key to continue.");
 
-    getch();
+    getchar();
 }
 
 // show sold products
@@ -434,13 +438,14 @@ void show_sold_products()
     int product_count = 0;
 
     Product product;
+
     FILE *fp = fopen("sold_products.txt", "rb");
 
     common_header();
 
     if (!fp)
     {
-        printf("No record found! Press any key to continue.");
+        printf("No record found! Press enter key to continue.");
         getchar();
         return;
     }
@@ -456,11 +461,11 @@ void show_sold_products()
 
     if (product_count == 0)
     {
-        printf("No record found! Press any key to continue.");
+        printf("No record found! Press enter key to continue.");
     }
     else
     {
-        printf("\nPress any key to continue.");
+        printf("\nPress enter key to continue.");
     }
 
     getchar();
@@ -476,13 +481,16 @@ void search_product()
 
     common_header();
 
+    printf("SEARCH PRODUCT\n\n");
+
+    // get product id
     printf("Enter the product ID : ");
     fgets(buffer, sizeof(buffer), stdin);
 
-    if (sscanf(buffer, "%d", &id) != 1)
+    if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid product ID. Press any key to continue.");
-        getch();
+        printf("\nInvalid product ID. Press enter key to continue.");
+        getchar();
         return;
     }
 
@@ -490,19 +498,19 @@ void search_product()
 
     if (!product_found)
     {
-        printf("\nCouldn't find the product with the ID : %d. Press any key to continue.", id);
+        printf("\nCouldn't find the product with the ID : %d. Press enter key to continue.", id);
     }
     else
     {
         common_header();
         printf("PRODUCT DETAILS\n\n");
 
-        view_product_details(false, &product);
+        view_product_details(false, &product); // view product details
 
-        printf("Press any key to continue.");
+        printf("Press enter key to continue.");
     }
 
-    getch();
+    getchar();
 }
 
 // fetch product details
@@ -528,6 +536,7 @@ bool fetch_product_details(int id, Product *product)
             break;
         }
     }
+
     fclose(fp);
 
     return product_found;
@@ -537,7 +546,9 @@ bool fetch_product_details(int id, Product *product)
 int fetch_available_products(Product **products)
 {
     int product_count = 0;
+
     Product prod;
+
     FILE *fp = fopen("products.txt", "rb");
 
     if (!fp)
@@ -578,6 +589,8 @@ int fetch_products(Product **products)
     long file_size;
     int product_count = 0, read_count;
 
+    Product *temp;
+
     FILE *fp = fopen("products.txt", "rb");
 
     if (!fp)
@@ -591,7 +604,7 @@ int fetch_products(Product **products)
 
     product_count = (int)file_size / sizeof(Product);
 
-    Product *temp = malloc(product_count * sizeof(Product));
+    temp = malloc(product_count * sizeof(Product));
 
     if (!temp)
     {
@@ -600,6 +613,7 @@ int fetch_products(Product **products)
     }
 
     read_count = fread(temp, sizeof(Product), product_count, fp);
+
     fclose(fp);
 
     if (read_count != product_count)
@@ -629,17 +643,18 @@ void view_product_details(bool isNew, Product *pro)
 // view all products
 void view_products(bool all)
 {
-    Product *products;
     int i, product_count = 0;
+
+    Product *products;
 
     common_header();
 
-    product_count = all ? fetch_products(&products) : fetch_available_products(&products);
+    product_count = all ? fetch_products(&products) : fetch_available_products(&products); // fetch products
 
     if (product_count == 0)
     {
-        printf("No product has been added yet. Press any key to continue.");
-        getch();
+        printf("No product has been added yet. Press enter key to continue.");
+        getchar();
         return;
     }
 
@@ -664,11 +679,11 @@ void view_products(bool all)
         }
     }
 
-    printf("\nPress any key to continue.");
+    printf("\nPress enter key to continue.");
 
     free(products);
 
-    getch();
+    getchar();
 }
 
 // remove product
@@ -683,30 +698,33 @@ void remove_product()
 
     common_header();
 
+    printf("REMOVE PRODUCT\n\n");
+
+    // get product id
     printf("Enter the product ID to remove : ");
     fgets(buffer, sizeof(buffer), stdin);
-    if (sscanf(buffer, "%d", &product_id) != 1)
+
+    if (!sscanf(buffer, "%d", &product_id))
     {
         printf("\nInvalid product ID. Enter any key to continue.");
-        getch();
+        getchar();
         return;
     }
 
     // search product
-    product_found = fetch_product_details(product_id, &product);
+    product_found = fetch_product_details(product_id, &product); // fetch product details
 
     if (!product_found)
     {
-        printf("\nNo product found with this ID. Press any key to continue.");
-        getch();
+        printf("\nNo product found with this ID. Press enter key to continue.");
+        getchar();
         return;
     }
 
     common_header();
-
     printf("PRODUCT DETAILS\n\n");
 
-    view_product_details(false, &product);
+    view_product_details(false, &product); // view product details
 
     printf("Are you sure you want to remove this product [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -714,8 +732,8 @@ void remove_product()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nProduct removal cancelled. Press any key to continue.");
-        getch();
+        printf("\nProduct removal cancelled. Press enter key to continue.");
+        getchar();
         return;
     }
 
@@ -749,9 +767,9 @@ void remove_product()
         remove("new_products.txt");
     }
 
-    removed ? printf("\nProduct removed successfully. Press any key to continue.") : printf("\nProduct couldn't be removed. Press any key to continue.");
+    removed ? printf("\nProduct removed successfully. Press enter key to continue.") : printf("\nProduct couldn't be removed. Press enter key to continue.");
 
-    getch();
+    getchar();
 }
 
 // generate sales id
@@ -760,6 +778,7 @@ int generate_sales_id()
     int max_sales_id = 0;
 
     Sales sales;
+
     FILE *fp = fopen("sales_log.txt", "rb");
 
     if (!fp)
@@ -783,23 +802,26 @@ int generate_sales_id()
 // show all sales
 void show_all_sales()
 {
-    Sales *sales = NULL;
     float total_gross, total_net;
     char formatted_date[15], formatted_time[15];
-    int i, sales_count = fetch_all_sales_report(&sales);
+    int i, sales_count;
+
+    Sales *sales = NULL;
+
+    sales_count = fetch_all_sales_report(&sales);
 
     common_header();
+
+    printf("ALL SALES\n\n");
 
     if (sales_count == 0)
     {
         printf("No sales report found");
-        getch();
+        getchar();
         return;
     }
 
-    printf("ALL SALES\n\n");
-
-    show_sales_report_header();
+    show_sales_report_header(); // header
 
     for (i = 0; i < sales_count; i++)
     {
@@ -815,11 +837,11 @@ void show_all_sales()
         printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", i + 1, sales[i].sales_id, formatted_date, formatted_time, sales[i].gross_amount, sales[i].discount, sales[i].net_amount, sales[i].tender, sales[i].change);
     }
 
-    show_sales_report_footer(total_gross, total_net);
+    show_sales_report_footer(total_gross, total_net); // footer
 
     free(sales);
 
-    printf("Press any key to continue.");
+    printf("Press enter key to continue.");
 
     getchar();
 }
@@ -898,8 +920,9 @@ int fetch_all_sales_report(Sales **reports)
 // fetch sales report by id
 bool fetch_sales_report(int id, Sales *sales)
 {
-    Sales temp;
     bool status = false;
+
+    Sales temp;
 
     FILE *fp = fopen("sales_log.txt", "rb");
 
@@ -937,17 +960,16 @@ void view_todays_sales_report()
 
     common_header();
 
+    today = get_current_datetime();            // get current date
+    get_formatted_date(today, formatted_date); // get formatted date
+    printf("TODAY'S SALES :: %s\n\n", formatted_date); // show current date
+
     if (total_sales_count == 0)
     {
-        printf("No sales report found. Press any key to continue.");
+        printf("No sales report found. Press enter key to continue.");
         getchar();
         return;
     }
-
-    today = get_current_datetime();            // get current date
-    get_formatted_date(today, formatted_date); // get formatted ate
-
-    printf("TODAY'S SALES :: %s\n\n", formatted_date); // show current date
 
     show_sales_report_header(); // sales header
 
@@ -967,7 +989,7 @@ void view_todays_sales_report()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales report found. Press any key to continue.");
+        printf("\nNo sales report found. Press enter key to continue.");
     }
     else
     {
@@ -978,7 +1000,7 @@ void view_todays_sales_report()
 
     free(sales);
 
-    getch();
+    getchar();
 }
 
 // search sales report
@@ -1017,10 +1039,9 @@ void search_sales_report_menu()
             break;
         case '5':
             return;
-            break;
         default:
-            printf("\nInvalid Choice. Press any key to try again");
-            getch();
+            printf("\nInvalid Choice. Press enter key to try again");
+            getchar();
         }
     }
 }
@@ -1036,12 +1057,14 @@ void search_annual_sales_report()
 
     common_header();
 
+    printf("SEARCH ANNUAL SALES REPORT\n\n");
+
     printf("Enter year to search :: ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press any key to continue.");
+        printf("\n\nInvalid year. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1050,7 +1073,7 @@ void search_annual_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press any key to continue.");
+        printf("\n\nNo sales report found. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1085,7 +1108,7 @@ void search_annual_sales_report()
         show_sales_report_footer(total_gross, total_net);
     }
 
-    printf("\nPress any key to continue.");
+    printf("\nPress enter key to continue.");
     getchar();
 }
 
@@ -1100,13 +1123,15 @@ void search_monthly_sales_report()
 
     common_header();
 
+    printf("SEARCH MONTHLY SALES REPORT\n\n");
+
     // get year
     printf("Enter year to search :: ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press any key to continue.");
+        printf("\n\nInvalid year. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1117,7 +1142,7 @@ void search_monthly_sales_report()
 
     if (!sscanf(buffer, "%d", &month))
     {
-        printf("\n\nInvalid month. Press any key to continue.");
+        printf("\n\nInvalid month. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1125,7 +1150,7 @@ void search_monthly_sales_report()
     // check for the valididy of the month
     if (month <= 0 || month > 12)
     {
-        printf("\n\nInvalid month. Press any key to continue.");
+        printf("\n\nInvalid month. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1134,7 +1159,7 @@ void search_monthly_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press any key to continue.");
+        printf("\n\nNo sales report found. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1173,7 +1198,8 @@ void search_monthly_sales_report()
         show_sales_report_footer(total_gross, total_net); // footer
     }
 
-    printf("\nPress any key to continue.");
+    printf("\nPress enter key to continue.");
+
     getchar();
 }
 
@@ -1189,13 +1215,15 @@ void search_daily_sales_report()
 
     common_header();
 
+    printf("SEARCH DAILY SALES REPORT\n\n");
+
     // get year
     printf("Enter year to search :: ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press any key to continue.");
+        printf("\n\nInvalid year. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1206,7 +1234,7 @@ void search_daily_sales_report()
 
     if (!sscanf(buffer, "%d", &month))
     {
-        printf("\n\nInvalid month. Press any key to continue.");
+        printf("\n\nInvalid month. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1214,7 +1242,7 @@ void search_daily_sales_report()
     // check for the valididy of the month
     if (month <= 0 || month > 12)
     {
-        printf("\n\nInvalid month. Press any key to continue.");
+        printf("\n\nInvalid month. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1225,7 +1253,7 @@ void search_daily_sales_report()
 
     if (!sscanf(buffer, "%d", &day))
     {
-        printf("\n\nInvalid day. Press any key to continue.");
+        printf("\n\nInvalid day. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1233,7 +1261,7 @@ void search_daily_sales_report()
     // check for the valididy of the month
     if (day <= 0 || day > 31)
     {
-        printf("\n\nInvalid day. Press any key to continue.");
+        printf("\n\nInvalid day. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1242,7 +1270,7 @@ void search_daily_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press any key to continue.");
+        printf("\n\nNo sales report found. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1286,15 +1314,16 @@ void search_daily_sales_report()
         show_sales_report_footer(total_gross, total_net); // footer
     }
 
-    printf("\nPress any key to continue.");
+    printf("\nPress enter key to continue.");
+
     getchar();
 }
 
 // search sales id using sales id
 void search_sales_by_id()
 {
-    bool sales_record_found = false;
     int i, id, all_sales_count;
+    bool sales_record_found = false;
     char currency[5], formatted_date[15], formatted_time[15];
 
     Sales *all_sales;
@@ -1316,7 +1345,7 @@ void search_sales_by_id()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid ID! Press any key to continue");
+        printf("\nInvalid ID! Press enter key to continue");
         getchar();
     }
 
@@ -1335,6 +1364,8 @@ void search_sales_by_id()
             // show sales details
             common_header();
 
+            printf("SALES DETAILS\n\n");
+
             printf("ID                ::   %d\n\n", all_sales[i].sales_id);
             printf("Date              ::   %s\n\n", formatted_date);
             printf("Time              ::   %s\n\n", formatted_time);
@@ -1344,7 +1375,7 @@ void search_sales_by_id()
             printf("Tender            ::   %s.%.2f\n\n", currency, all_sales[i].tender);
             printf("Change            ::   %s.%.2f\n\n", currency, all_sales[i].change);
 
-            printf("Press any key to continue.");
+            printf("Press enter key to continue.");
 
             break;
         }
@@ -1352,7 +1383,7 @@ void search_sales_by_id()
 
     if (!sales_record_found)
     {
-        printf("\nCouldn't find the sales record. Press any key to continue.");
+        printf("\nCouldn't find the sales record. Press enter key to continue.");
     }
 
     free(all_sales);
@@ -1366,16 +1397,17 @@ void view_product_list(int product_count, Product *products)
     int i;
     float amt;
 
-    draw_separator(true, true);
+    draw_separator(true, true); // separator
     printf("%-6s %-24s %-10s %-7s %s\n", "S.N.", "Item", "Rate", "Qty.", "Amount");
-    draw_separator(false, true);
+    draw_separator(false, true); // separator
 
     for (i = 0; i < product_count; i++)
     {
         amt = products[i].price * products[i].quantity;
         printf("%-6d %-24s %-10.2f %-7d %.2f\n", i + 1, products[i].name, products[i].price, products[i].quantity, amt);
     }
-    draw_separator(false, false);
+
+    draw_separator(false, false); // separator
 }
 
 // separater
@@ -1398,6 +1430,7 @@ void draw_separator(bool new_line_before, bool new_line_after)
 void generate_invoice(Sales sales, Customer customer, int product_count, Product *products)
 {
     Shop shop;
+
     fetch_shop_details(&shop); // get shop details
 
     // shop details
@@ -1416,7 +1449,7 @@ void generate_invoice(Sales sales, Customer customer, int product_count, Product
     printf("\n\n%31s %-18s %.2f", " ", "Net Amount", sales.net_amount);
     printf("\n\n%31s %-18s %.2f", " ", "Tender", sales.tender);
     printf("\n\n%31s %-18s %.2f\n", " ", "Change", sales.change);
-    draw_separator(true, false);
+    draw_separator(true, false); // separator
 }
 
 // search invoice
@@ -1431,12 +1464,14 @@ void search_invoice()
 
     common_header();
 
+    printf("SEARCH INVOICE\n\n");
+
     printf("Enter sales ID : ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &sales_id))
     {
-        printf("\nInvalid ID! Press any key to continue.");
+        printf("\nInvalid ID! Press enter key to continue.");
         getchar();
         return;
     }
@@ -1445,7 +1480,7 @@ void search_invoice()
 
     if (!sales_exists)
     {
-        printf("\nCouldn't find the invoice. Press any key to continue.");
+        printf("\nCouldn't find the invoice. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1454,7 +1489,7 @@ void search_invoice()
 
     if (!customer_exists)
     {
-        printf("\nCouldn't find the customer details. Press any key to continue.");
+        printf("\nCouldn't find the customer details. Press enter key to continue.");
         getchar();
         return;
     }
@@ -1463,13 +1498,13 @@ void search_invoice()
 
     if (product_count == 0)
     {
-        printf("\nCouldn't find the sold products. Press any key to continue.");
+        printf("\nCouldn't find the sold products. Press enter key to continue.");
     }
     else
     {
         common_header();
-        generate_invoice(sales, customer, product_count, products);
-        printf("\n\nPress any key to continue.");
+        generate_invoice(sales, customer, product_count, products); // generate invoice
+        printf("\n\nPress enter key to continue.");
     }
 
     getchar();
@@ -1535,8 +1570,8 @@ void sell_product()
 
     if (existing_product_count == 0)
     {
-        printf("No product has been added yet. Press any key to continue.");
-        getch();
+        printf("No product has been added yet. Press enter key to continue.");
+        getchar();
         return;
     }
 
@@ -1639,9 +1674,9 @@ void sell_product()
 
                 if (product_exists && available_for_sale)
                 {
+                    // get quantity
                     printf("\nEnter quantity    : ");
                     fgets(buffer, sizeof(buffer), stdin);
-
                     if (!sscanf(buffer, "%d", &quantity))
                     {
                         printf("\nInvalid quantity!\n\nDo you want to try again [y/n]? ");
@@ -1715,8 +1750,8 @@ void sell_product()
                             if (!tmp)
                             {
                                 perror("\nError occurred!");
-                                printf("\nAn error occurred. Press any key to continue.");
-                                getch();
+                                printf("\nAn error occurred. Press enter key to continue.");
+                                getchar();
                                 return;
                             }
 
@@ -1742,7 +1777,6 @@ void sell_product()
     }
 
     common_header();
-
     printf("PRODUCT LIST\n");
 
     view_product_list(selling_product_count, selling_products);
@@ -1756,10 +1790,10 @@ void sell_product()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nSales cancelled. Press any key to contnue.");
+        printf("\nSales cancelled. Press enter key to contnue.");
         free(existing_products);
         free(selling_products);
-        getch();
+        getchar();
         return;
     }
 
@@ -1775,7 +1809,7 @@ void sell_product()
         }
         else
         {
-            printf("\nInvalid discount. Press any key to try again.\n");
+            printf("\nInvalid discount. Press enter key to try again.\n");
         }
     }
 
@@ -1810,14 +1844,11 @@ void sell_product()
         }
     }
 
-    // calculate change
-    sales.change = sales.tender - sales.net_amount;
+    sales.change = sales.tender - sales.net_amount; // calculate change
 
-    // get current date time
-    sales.date_time = get_current_datetime();
+    sales.date_time = get_current_datetime(); // current current date & time
 
-    // get unique sales id
-    sales.sales_id = generate_sales_id();
+    sales.sales_id = generate_sales_id(); // generate sales id
 
     // assign sales id to each product
     for (i = 0; i < selling_product_count; i++)
@@ -1825,15 +1856,15 @@ void sell_product()
         selling_products[i].sales_id = sales.sales_id;
     }
 
-    // get customer details
-    get_customer_details(&customer);
+    get_customer_details(&customer); // get customer details
     customer.sales_id = sales.sales_id;
 
     // show invoice
     common_header();
-    generate_invoice(sales, customer, selling_product_count, selling_products);
+    generate_invoice(sales, customer, selling_product_count, selling_products); // generate invoice
 
     sales_status = true;
+
     while (sales_status)
     {
         // sold products
@@ -1846,6 +1877,7 @@ void sell_product()
         }
 
         file_status = fwrite(selling_products, sizeof(Product), selling_product_count, fp_write);
+
         fclose(fp_write);
 
         if (!file_status)
@@ -1912,6 +1944,7 @@ void sell_product()
         // sales log
         fp_write = fopen("sales_log.txt", "ab");
         file_status = fwrite(&sales, sizeof(Sales), 1, fp_write);
+
         fclose(fp_write);
 
         break;
@@ -1934,14 +1967,14 @@ void sell_product()
 
     if (!file_status)
     {
-        printf("\n\nSales couldn't be completed. Press any key to continue.");
+        printf("\n\nSales couldn't be completed. Press enter key to continue.");
     }
     else
     {
-        printf("\n\nSales successful. Press any key to continue.");
+        printf("\n\nSales successful. Press enter key to continue.");
     }
 
-    getch();
+    getchar();
 }
 
 #endif
