@@ -125,10 +125,11 @@ void inventory_management_menu()
 {
     int i;
     char choice;
-    char options[8][24] = {
+    char options[9][24] = {
         "Add Product",
         "View Available Products",
         "View All Products",
+        "Out of Stock Products",
         "Search Product",
         "Restock Product",
         "Update Product Details",
@@ -141,12 +142,12 @@ void inventory_management_menu()
         common_header();
         printf("INVENTORY MANAGEMENT MENU\n\n");
 
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < 9; i++)
         {
             common_show_option(i + 1, options[i]);
         }
 
-        printf("\nYour choice [1-5] : ");
+        printf("\nYour choice [1-8] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 
@@ -162,18 +163,22 @@ void inventory_management_menu()
             view_products(true); // view all products
             break;
         case '4':
-            search_product(); // search product
+            view_out_of_stock_products(); // out of stock products
             break;
         case '5':
-            restock_product(); // restock product
+            search_product(); // search product
             break;
         case '6':
-            update_product(); // update product details
+            restock_product(); // restock product
             break;
         case '7':
-            remove_product(); // remove product
+            update_product(); // update product details
             break;
         case '8':
+
+            remove_product(); // remove product
+            break;
+        case '9':
             return;
         default:
             printf("\nInvalid choice. Press enter key to try again.");
@@ -262,7 +267,7 @@ void employee_management_menu()
             common_show_option(i + 1, options[i]);
         }
 
-        printf("\nYour choice [1-6] : ");
+        printf("\nYour choice [1-7] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 
@@ -318,7 +323,7 @@ void customer_management_menu()
             common_show_option(i + 1, options[i]);
         }
 
-        printf("Your choice [1-5] : ");
+        printf("Your choice [1-4] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 

@@ -4,7 +4,10 @@
 #### Features
 1. Inventory Management
    - Add Product
-   - View Product
+   - View Products
+     - All
+     - Available
+     - Out of Stock
    - Update Product
    - Restock Product
    - Remove Product
@@ -16,11 +19,13 @@
      - Annual
      - Monthly
      - Daily
+     - Using Customer Name
    - Search Invoices 
 3. User Management
    - Admin
      - Add
      - Update Details
+     - Update Password
    - Employee
      - Add
      - Update Details
@@ -30,13 +35,3 @@
    - View customers
    - Search Customer using Sales ID
    - Remove Customer using Saled ID
-
-
-### More Details
-The project is focused on demonstrating the following core concepts of C, while also serving as a practical application for real-world shop management.
-- Array
-- Structure
-- Pointer
-- Dynamic Memory Allocation (DMA)
-- File Handling - Binary File
-- Searching & Sorting

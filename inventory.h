@@ -47,6 +47,7 @@ int fetch_products(Product **);             // fetch products
 
 void view_product_details(bool, Product *); // view product details
 void view_products(bool);                   // view all products
+void view_out_of_stock_products();          // view out of stock products
 
 void remove_product(); // remove product
 
@@ -721,6 +722,63 @@ void view_products(bool all)
     printf("\nPress enter key to continue.");
 
     free(products);
+
+    getchar();
+}
+
+// view out of stock products
+void view_out_of_stock_products()
+{
+    Product product;
+    FILE *fp;
+
+    int product_count = 0, out_of_stock_count = 0;
+
+    common_header();
+
+    fp = fopen("products.txt", "rb");
+
+    if (!fp)
+    {
+        printf("No product found! Press enter key to continue.");
+    }
+
+    printf("OUT OF STOCK PRODUCTS\n\n");
+
+    // header
+    printf("---------------------------------------------------------\n");
+    printf("%-7s %-8s %-24s %-9s %s\n", "S.N.", "ID", "Name", "Price", "Qty.");
+    printf("---------------------------------------------------------\n");
+
+    while (fread(&product, sizeof(Product), 1, fp))
+    {
+        product_count++;
+
+        if (product.quantity == 0)
+        {
+            out_of_stock_count++;
+            printf("%-7d %-8d %-24s %-9.2f %d\n", out_of_stock_count, product.id, product.name, product.price, product.quantity);
+        }
+    }
+
+    fclose(fp);
+
+    if (product_count == 0)
+    {
+        printf("\nNo product has been added yet! Press enter key to continue.");
+    }
+    else
+    {
+        if (out_of_stock_count == 0)
+        {
+            printf("\nAll the products are in stock. Press enter key to continue.");
+        }
+        else
+        {
+            printf("---------------------------------------------------------\n\n");
+            printf("Press enter key to continue.");
+        }
+    }
 
     getchar();
 }
