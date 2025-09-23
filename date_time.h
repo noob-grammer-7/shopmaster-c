@@ -15,8 +15,7 @@ typedef struct
 DateTime get_current_datetime();           // get current date & time
 void get_formatted_date(DateTime, char *); // get formatted date
 void get_formatted_time(DateTime, char *); // get formatted time
-void get_month_short_name(int, char *);    // get month name
-void get_month_full_name(int, char *);     // get month full name
+void get_month_name(int, bool, char *);      // get month name
 
 // function definitions
 // get current date & time
@@ -93,94 +92,48 @@ void get_formatted_time(DateTime data, char *str)
 }
 
 // get month name
-void get_month_short_name(int number, char *name)
+void get_month_name(int number, bool short_format, char *name)
 {
     switch (number)
     {
     case 1:
-        strcpy(name, "Jan");
+        strcpy(name, short_format ? "Jan" : "January");
         break;
     case 2:
-        strcpy(name, "Feb");
+        strcpy(name, short_format ? "Feb" : "February");
         break;
     case 3:
-        strcpy(name, "Mar");
+        strcpy(name, short_format ? "Mar" : "March");
         break;
     case 4:
-        strcpy(name, "Apr");
+        strcpy(name, short_format ? "Apr" : "April");
         break;
     case 5:
-        strcpy(name, "May");
+        strcpy(name, short_format ? "May" : "May");
         break;
     case 6:
-        strcpy(name, "Jun");
+        strcpy(name, short_format ? "Jun" : "June");
         break;
     case 7:
-        strcpy(name, "Jul");
+        strcpy(name, short_format ? "Jul" : "July");
         break;
     case 8:
-        strcpy(name, "Aug");
+        strcpy(name, short_format ? "Aug" : "August");
         break;
     case 9:
-        strcpy(name, "Sep");
+        strcpy(name, short_format ? "Sep" : "September");
         break;
     case 10:
-        strcpy(name, "Oct");
+        strcpy(name, short_format ? "Oct" : "October");
         break;
     case 11:
-        strcpy(name, "Nov");
+        strcpy(name, short_format ? "Nov" : "Novemeber");
         break;
     case 12:
-        strcpy(name, "Dec");
+        strcpy(name, short_format ? "Dec" : "December");
         break;
     default:
         strcpy(name, "-");
-    }
-}
-
-// get month full name
-void get_month_full_name(int number, char *name)
-{
-    switch (number)
-    {
-    case 1:
-        strcpy(name, "January");
-        break;
-    case 2:
-        strcpy(name, "February");
-        break;
-    case 3:
-        strcpy(name, "March");
-        break;
-    case 4:
-        strcpy(name, "April");
-        break;
-    case 5:
-        strcpy(name, "May");
-        break;
-    case 6:
-        strcpy(name, "June");
-        break;
-    case 7:
-        strcpy(name, "July");
-        break;
-    case 8:
-        strcpy(name, "August");
-        break;
-    case 9:
-        strcpy(name, "September");
-        break;
-    case 10:
-        strcpy(name, "October");
-        break;
-    case 11:
-        strcpy(name, "November");
-        break;
-    case 12:
-        strcpy(name, "December");
-        break;
-    default:
-        strcpy(name, "Unkbown");
     }
 }
 

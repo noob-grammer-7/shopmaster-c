@@ -61,16 +61,21 @@ void get_customer_details(Customer *ptr)
     printf("First name : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", ptr->first);
+    strlwr(ptr->first);
 
     // last name
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", ptr->last);
+    strlwr(ptr->last);
 }
 
 // show customer details
 void show_customer_details(Customer *ptr)
 {
+    capitalize_first_character(ptr->first);
+    capitalize_first_character(ptr->last);
+
     printf("CUSTOMER DETAILS\n\n");
     printf("Sales ID : %d\n\n", ptr->sales_id);
     printf("Name     : %s %s\n\n", ptr->first, ptr->last);
@@ -97,6 +102,9 @@ void view_customers()
 
     for (i = 0; i < customer_count; i++)
     {
+        capitalize_first_character(customers[i].first);
+        capitalize_first_character(customers[i].last);
+        
         printf("%-8d %-12d %s %s\n", i + 1, customers[i].sales_id, customers[i].first, customers[i].last);
     }
 

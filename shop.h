@@ -226,16 +226,19 @@ void get_shop_details(Shop *ptr)
     printf("\nName                : ");
     fgets(ptr->name, sizeof(ptr->name), stdin);
     ptr->name[strcspn(ptr->name, "\n")] = '\0';
+    strlwr(ptr->name);
 
     // address :: tole/village
     printf("\nTole/Village        : ");
     fgets(ptr->tole_village, sizeof(ptr->tole_village), stdin);
     ptr->tole_village[strcspn(ptr->tole_village, "\n")] = '\0';
-
+    strlwr(ptr->tole_village);
+    
     // address :: municipality
     printf("\nVDC/Municipality    : ");
     fgets(ptr->vdc_municipality, sizeof(ptr->vdc_municipality), stdin);
     ptr->vdc_municipality[strcspn(ptr->vdc_municipality, "\n")] = '\0';
+    strlwr(ptr->vdc_municipality); // convert to lowercase
 
     // address :: ward
     while (1)
@@ -257,6 +260,7 @@ void get_shop_details(Shop *ptr)
     printf("\nDistrict            : ");
     fgets(ptr->district, sizeof(ptr->district), stdin);
     ptr->district[strcspn(ptr->district, "\n")] = '\0';
+    strlwr(ptr->district); // convert to lowercase
 
     // address :: contact number
     printf("\nContact Number      : ");
@@ -268,6 +272,7 @@ void get_shop_details(Shop *ptr)
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", ptr->currency);
     ptr->currency[strcspn(ptr->currency, "\n")] = '\0';
+    strupr(ptr->currency);
 }
 
 // fetch shop details
@@ -292,6 +297,12 @@ bool fetch_shop_details(Shop *ptr)
 // view shop details
 void view_shop_details(Shop *shop)
 {
+    capitalize_first_character(shop->tole_village);
+    capitalize_first_character(shop->vdc_municipality);
+    capitalize_first_character(shop->district);
+
+    get_word_case(shop->name);
+
     printf("Name           : %s\n\n", shop->name);
     printf("Address        : %s, %s - %d, %s\n\n", shop->tole_village, shop->vdc_municipality, shop->ward, shop->district);
     printf("Contact Number : %s\n\n", shop->contact_number);

@@ -14,7 +14,7 @@ typedef struct
 {
     char username[30];
     char password[50];
-    struct name
+    struct Name
     {
         char first[10];
         char last[10];
@@ -60,11 +60,15 @@ bool register_admin()
     printf("\nFirst name : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.first);
-
+    
     // get first name
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.last);
+    
+    // conver to lower case
+    strlwr(admin.first);  
+    strlwr(admin.last); 
 
     registration_status = fwrite(&admin, sizeof(admin), 1, fp) == 1 ? true : false; // write to the file
 
@@ -199,6 +203,7 @@ void update_admin_details()
 {
     FILE *fp;
     Admin admin;
+
     char choice;
 
     fetch_admin_credentials(&admin); // fetch admin's old details
@@ -219,11 +224,15 @@ void update_admin_details()
     printf("\nFirst name : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.first);
-
+    
     // lastname
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.last);
+    
+    // convert to lowercase
+    strlwr(admin.first);
+    strlwr(admin.last);
 
     common_header();
     printf("NEW DETAILS\n\n");
@@ -416,6 +425,10 @@ void view_admin_details(Admin *admin)
 {
     printf("Username : %s\n\n", admin->username);
     printf("Password : %s\n\n", admin->password);
+
+    capitalize_first_character(admin->first);
+    capitalize_first_character(admin->last);
+
     printf("Name     : %s %s\n\n", admin->first, admin->last);
 }
 

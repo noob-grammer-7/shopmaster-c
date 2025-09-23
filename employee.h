@@ -18,7 +18,7 @@ typedef struct
     char password[30];
     char contact_number[15];
 
-    struct Name
+    struct
     {
         char first[10];
         char last[10];
@@ -122,11 +122,13 @@ void get_employee_details(Employee *employee)
     printf("\nEnter first name     : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", employee->first);
+    strlwr(employee->first);
 
     // last name
     printf("\nEnter last name      : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", employee->last);
+    strlwr(employee->last);
 
     // contact number
     printf("\nEnter contact number : ");
@@ -299,6 +301,8 @@ void search_employee()
     Employee employee;
 
     common_header();
+
+    printf("SEARCH EMPLOYEE\n\n");
 
     printf("Enter the employee id to search : ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -480,6 +484,10 @@ void view_employee_details(bool isNew, Employee *emp)
     {
         printf("ID             : %d\n\n", emp->id);
     }
+
+    capitalize_first_character(emp->first);
+    capitalize_first_character(emp->last);
+
     printf("Name           : %s %s\n\n", emp->first, emp->last);
     printf("Username       : %s\n\n", emp->username);
     printf("Password       : %s\n\n", emp->password);
@@ -851,6 +859,8 @@ int fetch_employees(Employee **employees)
 // view employees
 void view_employees()
 {
+    char full_name[22];
+
     int i, employee_count = 0;
 
     Employee *employees = NULL;
@@ -867,10 +877,17 @@ void view_employees()
         return;
     }
 
-    printf("S.N.  ID       Name                  Username       Contact Number   Password\n");
+    printf("%-5s %-8s %-20s %-14s %-16s %s\n", "S.N.", "ID", "Name", "Username", "Contact Number", "Password");
     for (i = 0; i < employee_count; i++)
     {
-        printf("%-5d %-8d %-10s %-10s %-14s %-16s %s\n", i + 1, employees[i].id, employees[i].first, employees[i].last, employees[i].username, employees[i].contact_number, employees[i].password);
+        capitalize_first_character(employees[i].first);
+        capitalize_first_character(employees[i].last);
+
+        strcpy(full_name, employees[i].first);
+        strcat(full_name, " ");
+        strcat(full_name, employees[i].last);
+
+        printf("%-5d %-8d %-20s %-14s %-16s %s\n", i + 1, employees[i].id, full_name, employees[i].username, employees[i].contact_number, employees[i].password);
     }
 
     printf("\nPress enter key to continue...");

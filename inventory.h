@@ -68,6 +68,7 @@ void search_daily_sales_report();   // search daily sales report
 
 void search_sales_by_id(); // search sales report by id
 
+void search_sales_by_customer_name();                   // search sales by customer name
 void view_product_list(int, Product *);                 // view product list
 void draw_separator(bool, bool);                        // separator
 void generate_invoice(Sales, Customer, int, Product *); // generates invoice
@@ -454,6 +455,7 @@ void show_sold_products()
 
     while (fread(&product, sizeof(Product), 1, fp))
     {
+        get_word_case(product.name);
         printf("%-7d %-10d %-10d %-25s %-7.2f %-7d %.2f\n", ++product_count, product.id, product.sales_id, product.name, product.price, product.quantity, product.price * product.quantity);
     }
 
@@ -494,7 +496,7 @@ void search_product()
         return;
     }
 
-    product_found = fetch_product_details(id, &product);
+    product_found = fetch_product_details(id, &product); // fetch product details if available
 
     if (!product_found)
     {
@@ -634,6 +636,9 @@ void view_product_details(bool isNew, Product *pro)
     {
         printf("ID        : %d\n\n", pro->id);
     }
+
+    get_word_case(pro->name);
+
     printf("Name      : %s\n\n", pro->name);
     printf("Price     : %.2f\n\n", pro->price);
     printf("Quantity  : %d\n\n", pro->quantity);
@@ -669,6 +674,8 @@ void view_products(bool all)
 
     for (i = 0; i < product_count; i++)
     {
+        get_word_case(products[i].name);
+
         if (all)
         {
             printf("%-8d %-24s %-11.2f %-9d %s\n", products[i].id, products[i].name, products[i].price, products[i].quantity, products[i].is_available ? "Yes" : "No");
@@ -841,7 +848,7 @@ void show_all_sales()
 
     free(sales);
 
-    printf("Press enter key to continue.");
+    printf("\nPress enter key to continue.");
 
     getchar();
 }
@@ -960,8 +967,8 @@ void view_todays_sales_report()
 
     common_header();
 
-    today = get_current_datetime();            // get current date
-    get_formatted_date(today, formatted_date); // get formatted date
+    today = get_current_datetime();                    // get current date
+    get_formatted_date(today, formatted_date);         // get formatted date
     printf("TODAY'S SALES :: %s\n\n", formatted_date); // show current date
 
     if (total_sales_count == 0)
@@ -1008,13 +1015,13 @@ void search_sales_report_menu()
 {
     int i;
     char choice;
-    char options[5][13] = {"Annual", "Monthly", "Daily", "Search By ID", "Go Back"};
+    char options[6][25] = {"Annual", "Monthly", "Daily", "Search By ID", "Search By Customer Name", "Go Back"};
 
     while (1)
     {
         common_header();
 
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < 6; i++)
         {
             common_show_option(i + 1, options[i]);
         }
@@ -1038,6 +1045,9 @@ void search_sales_report_menu()
             search_sales_by_id(); // search by id
             break;
         case '5':
+            search_sales_by_customer_name(); // search sales by customer name
+            break;
+        case '6':
             return;
         default:
             printf("\nInvalid Choice. Press enter key to try again");
@@ -1166,7 +1176,7 @@ void search_monthly_sales_report()
 
     common_header();
 
-    get_month_full_name(month, month_name); // get month name
+    get_month_name(month, true, month_name); // get month name
 
     printf("SALES REPORT OF :: %d, %s\n\n", year, month_name);
 
@@ -1391,6 +1401,110 @@ void search_sales_by_id()
     getchar();
 }
 
+// search sales by customer name
+void search_sales_by_customer_name()
+{
+    Customer customer, *all_customers;
+
+    Sales *all_sales;
+
+    int i, j, all_customer_count, all_sales_count, sales_count = 0;
+
+    char formatted_date[15], formatted_time[15], full_name[60];
+
+    // fetch all sales report
+    all_sales_count = fetch_all_sales_report(&all_sales);
+
+    // fetch all customer
+    all_customer_count = fetch_customers(&all_customers);
+
+    common_header();
+
+    printf("SEARCH SALES REPORT BY CUSTOMER NAME\n\n");
+
+    if (all_sales_count == 0)
+    {
+        printf("No sales report found! Press enter to continue.");
+        free(all_sales);
+        free(all_customers);
+        getchar();
+        return;
+    }
+
+    if (all_customer_count == 0)
+    {
+        printf("No customer found! Press enter to try again.");
+        free(all_sales);
+        free(all_customers);
+        getchar();
+        return;
+    }
+
+    printf("Enter first name : ");
+    fgets(buffer, sizeof(buffer), stdin);
+    sscanf(buffer, "%s", customer.first);
+
+    printf("\nEnter last name  : ");
+    fgets(buffer, sizeof(buffer), stdin);
+    sscanf(buffer, "%s", customer.last);
+
+    // convert string into lowercase
+    strlwr(customer.first);
+    strlwr(customer.last);
+
+    common_header();
+
+    printf("Searching sales reports of %s %s.\n\n", customer.first, customer.last);
+
+    // header
+    printf("-------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("%-5s %-10s %-20s %-15s %-15s %-12s %-12s %-12s %-9s %s\n", "S.N.", "Sales ID", "Customer Name", "Date", "Time", "GROSS", "Discount(%)", "NET", "TENDER", "CHANGE");
+    printf("-------------------------------------------------------------------------------------------------------------------------------\n");
+
+    // search customer
+    for (i = 0; i < all_customer_count; i++)
+    {
+        if (strcmp(all_customers[i].first, customer.first) == 0 || strcmp(all_customers[i].last, customer.last) == 0) // filter customer
+        {
+            // fetch sales id
+            for (j = 0; j < all_sales_count; j++)
+            {
+                if (all_sales[j].sales_id == all_customers[j].sales_id)
+                {
+                    sales_count++;
+                    formatted_date[0] = '\0';
+                    formatted_time[0] = '\0';
+
+                    get_formatted_date(all_sales[j].date_time, formatted_date);
+                    get_formatted_time(all_sales[j].date_time, formatted_time);
+
+                    strcpy(full_name, all_customers[i].first);
+                    strcat(full_name, " ");
+                    strcat(full_name, all_customers[i].last);
+
+                    printf("%-5d %-10d %-20s %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", j + 1, all_sales[j].sales_id, full_name, formatted_date, formatted_time, all_sales[j].gross_amount, all_sales[j].discount, all_sales[j].net_amount, all_sales[j].tender, all_sales[j].change);
+                    break;
+                }
+            }
+        }
+    }
+
+    if (sales_count == 0)
+    {
+        printf("\nNo sales record found! Press enter to continue.");
+    }
+    else
+    {
+        printf("-------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("\nPress enter to continue.");
+    }
+
+    free(all_sales);
+    free(all_customers);
+
+    getchar();
+}
+
 // view product list
 void view_product_list(int product_count, Product *products)
 {
@@ -1404,6 +1518,7 @@ void view_product_list(int product_count, Product *products)
     for (i = 0; i < product_count; i++)
     {
         amt = products[i].price * products[i].quantity;
+        get_word_case(products[i].name);
         printf("%-6d %-24s %-10.2f %-7d %.2f\n", i + 1, products[i].name, products[i].price, products[i].quantity, amt);
     }
 
@@ -1434,6 +1549,10 @@ void generate_invoice(Sales sales, Customer customer, int product_count, Product
     fetch_shop_details(&shop); // get shop details
 
     // shop details
+    get_word_case(shop.name);
+    get_word_case(shop.tole_village);
+    get_word_case(shop.vdc_municipality);
+
     printf("%s\n", shop.name);
     printf("%s, %s - %d\n", shop.tole_village, shop.vdc_municipality, shop.ward);
     printf("%s\n", shop.contact_number);
