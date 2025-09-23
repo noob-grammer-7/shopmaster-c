@@ -26,7 +26,7 @@ typedef struct
 // sales
 typedef struct
 {
-    int sales_id;
+    int sales_id, employee_id;
     float gross_amount, discount, net_amount, tender, change;
     DateTime date_time;
 } Sales;
@@ -73,7 +73,7 @@ void view_product_list(int, Product *);                 // view product list
 void draw_separator(bool, bool);                        // separator
 void generate_invoice(Sales, Customer, int, Product *); // generates invoice
 void search_invoice();                                  // show invoice
-void sell_product();                                    // sell product
+void sell_product(int);                                 // sell product
 
 // add product
 void add_product()
@@ -91,6 +91,7 @@ void add_product()
 
         get_product_details(&product); // get product details
 
+        // assigning default values
         product.sales_id = 0;
 
         common_header();
@@ -648,7 +649,9 @@ void view_product_details(bool isNew, Product *pro)
 // view all products
 void view_products(bool all)
 {
-    int i, product_count = 0;
+    int i, product_count = 0, total_quantity = 0;
+
+    float total = 0.0;
 
     Product *products;
 
@@ -665,11 +668,15 @@ void view_products(bool all)
 
     if (all)
     {
-        printf("%-8s %-24s %-11s %-9s %s\n", "ID", "Name", "Price", "Qty.", "Is Available");
+        printf("-------------------------------------------------------------------------------\n");
+        printf("%-8s %-24s %-9s %-7s %-13s %s\n", "ID", "Name", "Price", "Qty.", "Total Price", "Is Available");
+        printf("-------------------------------------------------------------------------------\n");
     }
     else
     {
-        printf("%-8s %-24s %-11s %s\n", "ID", "Name", "Price", "Qty.");
+        printf("------------------------------------------------------------------\n");
+        printf("%-8s %-24s %-9s %-7s %s\n", "ID", "Name", "Price", "Qty.", "Total Price");
+        printf("------------------------------------------------------------------\n");
     }
 
     for (i = 0; i < product_count; i++)
@@ -678,12 +685,37 @@ void view_products(bool all)
 
         if (all)
         {
-            printf("%-8d %-24s %-11.2f %-9d %s\n", products[i].id, products[i].name, products[i].price, products[i].quantity, products[i].is_available ? "Yes" : "No");
+            total += products[i].price * products[i].quantity;
+            total_quantity += products[i].quantity;
+            printf("%-8d %-24s %-9.2f %-7d %-13.2f %s\n", products[i].id, products[i].name, products[i].price, products[i].quantity, products[i].price * products[i].quantity, products[i].is_available ? "Yes" : "No");
         }
         else
         {
-            printf("%-8d %-24s %-11.2f %d\n", products[i].id, products[i].name, products[i].price, products[i].quantity);
+            total += products[i].price * products[i].quantity;
+            total_quantity += products[i].quantity;
+            printf("%-8d %-24s %-9.2f %-7d %.2f\n", products[i].id, products[i].name, products[i].price, products[i].quantity, products[i].price * products[i].quantity);
         }
+    }
+
+    if (all)
+    {
+        printf("-------------------------------------------------------------------------------\n");
+    }
+    else
+    {
+        printf("------------------------------------------------------------------\n");
+    }
+
+    // total
+    printf("%-43s %-7d %.2f\n", "Total", total_quantity, total);
+
+    if (all)
+    {
+        printf("-------------------------------------------------------------------------------\n");
+    }
+    else
+    {
+        printf("------------------------------------------------------------------\n");
     }
 
     printf("\nPress enter key to continue.");
@@ -823,7 +855,7 @@ void show_all_sales()
 
     if (sales_count == 0)
     {
-        printf("No sales report found");
+        printf("No sales report found! Press enter key to continue.");
         getchar();
         return;
     }
@@ -841,7 +873,7 @@ void show_all_sales()
         get_formatted_date(sales[i].date_time, formatted_date);
         get_formatted_time(sales[i].date_time, formatted_time);
 
-        printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", i + 1, sales[i].sales_id, formatted_date, formatted_time, sales[i].gross_amount, sales[i].discount, sales[i].net_amount, sales[i].tender, sales[i].change);
+        printf("%-5d %-10d %-13d %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", i + 1, sales[i].sales_id, sales[i].employee_id, formatted_date, formatted_time, sales[i].gross_amount, sales[i].discount, sales[i].net_amount, sales[i].tender, sales[i].change);
     }
 
     show_sales_report_footer(total_gross, total_net); // footer
@@ -856,17 +888,17 @@ void show_all_sales()
 // header
 void show_sales_report_header()
 {
-    printf("-------------------------------------------------------------------------------------------------------\n");
-    printf("%-5s %-6s %-15s %-15s %-12s %-12s %-12s %-9s %s\n", "S.N.", "ID", "Date", "Time", "GROSS", "Discount(%)", "NET", "TENDER", "CHANGE");
-    printf("-------------------------------------------------------------------------------------------------------\n");
+    printf("-------------------------------------------------------------------------------------------------------------------\n");
+    printf("%-5s %-10s %-13s %-14s %-12s %-12s %-12s %-12s %-9s %s\n", "S.N.", "Sales ID", "Employee ID", "Date", "Time", "GROSS", "Discount(%)", "NET", "TENDER", "CHANGE");
+    printf("-------------------------------------------------------------------------------------------------------------------\n");
 }
 
 // footer
 void show_sales_report_footer(float total_gross, float total_net)
 {
-    printf("-------------------------------------------------------------------------------------------------------\n");
-    printf("%-44s %-12.2f %-12.2f %-12.2f\n", "Total", total_gross, total_gross - total_net, total_net);
-    printf("-------------------------------------------------------------------------------------------------------\n");
+    printf("-------------------------------------------------------------------------------------------------------------------\n");
+    printf("%-58s %-12.2f %-12.2f %-12.2f\n", "Total", total_gross, total_gross - total_net, total_net);
+    printf("-------------------------------------------------------------------------------------------------------------------\n");
 }
 
 // fetch all sales report
@@ -984,13 +1016,15 @@ void view_todays_sales_report()
     {
         if (sales[i].date_time.year == today.year && sales[i].date_time.month == today.month && sales[i].date_time.day == today.day)
         {
+            sales_count++;
+
             total_gross += sales[i].gross_amount;
             total_net += sales[i].net_amount;
 
             get_formatted_time(sales[i].date_time, formatted_time);
             get_formatted_date(sales[i].date_time, formatted_date);
 
-            printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, sales[i].sales_id, formatted_date, formatted_time, sales[i].gross_amount, sales[i].discount, sales[i].net_amount, sales[i].tender, sales[i].change);
+            printf("%-5d %-10d %-13d %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", i + 1, sales[i].sales_id, sales[i].employee_id, formatted_date, formatted_time, sales[i].gross_amount, sales[i].discount, sales[i].net_amount, sales[i].tender, sales[i].change);
         }
     }
 
@@ -1002,7 +1036,7 @@ void view_todays_sales_report()
     {
         show_sales_report_footer(total_gross, total_net);
 
-        printf("\nEnter any key to continue.");
+        printf("\nPress enter key to continue.");
     }
 
     free(sales);
@@ -1103,7 +1137,7 @@ void search_annual_sales_report()
             get_formatted_time(all_sales[i].date_time, formatted_time);
             get_formatted_date(all_sales[i].date_time, formatted_date);
 
-            printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
+            printf("%-5d %-10d %-13d %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, all_sales[i].employee_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
         }
     }
 
@@ -1193,7 +1227,7 @@ void search_monthly_sales_report()
             get_formatted_time(all_sales[i].date_time, formatted_time);
             get_formatted_date(all_sales[i].date_time, formatted_date);
 
-            printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
+            printf("%-5d %-10d %-13d %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, all_sales[i].employee_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
         }
     }
 
@@ -1309,7 +1343,7 @@ void search_daily_sales_report()
             get_formatted_time(all_sales[i].date_time, formatted_time);
             get_formatted_date(all_sales[i].date_time, formatted_date);
 
-            printf("%-5d %-6d %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
+            printf("%-5d %-10d %-13d %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", ++sales_count, all_sales[i].sales_id, all_sales[i].employee_id, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
         }
     }
 
@@ -1377,6 +1411,7 @@ void search_sales_by_id()
             printf("SALES DETAILS\n\n");
 
             printf("ID                ::   %d\n\n", all_sales[i].sales_id);
+            printf("Employee ID       ::   %d\n\n", all_sales[i].employee_id);
             printf("Date              ::   %s\n\n", formatted_date);
             printf("Time              ::   %s\n\n", formatted_time);
             printf("Gross Amount      ::   %s.%.2f\n\n", currency, all_sales[i].gross_amount);
@@ -1454,12 +1489,20 @@ void search_sales_by_customer_name()
 
     common_header();
 
+    // capitalize first character
+    capitalize_first_character(customer.first);
+    capitalize_first_character(customer.last);
+
     printf("Searching sales reports of %s %s.\n\n", customer.first, customer.last);
 
+    // converting name into lowercase
+    strlwr(customer.first);
+    strlwr(customer.last);
+
     // header
-    printf("-------------------------------------------------------------------------------------------------------------------------------\n");
-    printf("%-5s %-10s %-20s %-15s %-15s %-12s %-12s %-12s %-9s %s\n", "S.N.", "Sales ID", "Customer Name", "Date", "Time", "GROSS", "Discount(%)", "NET", "TENDER", "CHANGE");
-    printf("-------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("----------------------------------------------------------------------------------------------------------------------------------------\n");
+    printf("%-5s %-10s %-13s %-20s %-14s %-12s %-12s %-12s %-12s %-9s %s\n", "S.N.", "Sales ID", "Employee ID", "Customer Name", "Date", "Time", "GROSS", "Discount(%)", "NET", "TENDER", "CHANGE");
+    printf("----------------------------------------------------------------------------------------------------------------------------------------\n");
 
     // search customer
     for (i = 0; i < all_customer_count; i++)
@@ -1482,7 +1525,9 @@ void search_sales_by_customer_name()
                     strcat(full_name, " ");
                     strcat(full_name, all_customers[i].last);
 
-                    printf("%-5d %-10d %-20s %-15s %-15s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", j + 1, all_sales[j].sales_id, full_name, formatted_date, formatted_time, all_sales[j].gross_amount, all_sales[j].discount, all_sales[j].net_amount, all_sales[j].tender, all_sales[j].change);
+                    get_word_case(full_name);
+
+                    printf("%-5d %-10d %-13d %-20s %-14s %-12s %-12.2f %-12.2f %-12.2f %-9.2f %-7.2f\n", j + 1, all_sales[i].sales_id, all_sales[i].employee_id, full_name, formatted_date, formatted_time, all_sales[i].gross_amount, all_sales[i].discount, all_sales[i].net_amount, all_sales[i].tender, all_sales[i].change);
                     break;
                 }
             }
@@ -1495,7 +1540,7 @@ void search_sales_by_customer_name()
     }
     else
     {
-        printf("-------------------------------------------------------------------------------------------------------------------------------\n");
+        printf("----------------------------------------------------------------------------------------------------------------------------------------\n");
         printf("\nPress enter to continue.");
     }
 
@@ -1678,7 +1723,7 @@ int fetch_sold_products_by_sales_id(int sales_id, Product **products)
 }
 
 // sell product
-void sell_product()
+void sell_product(int employee_id)
 {
     char choice;
     bool product_exists, available_for_sale, valid_quantity, product_already_added, is_selling_product, file_status, sales_status;
@@ -1907,7 +1952,7 @@ void sell_product()
 
     view_product_list(selling_product_count, selling_products);
 
-    printf("\n%48s   %.2f", "Gross Amount", sales.gross_amount);
+    printf("\n%31s %-18s %.2f", " ", "Gross Amount", sales.gross_amount);
     draw_separator(true, true);
 
     printf("\nDo you want to proceed to checkout [y/n]? ");
@@ -1939,13 +1984,12 @@ void sell_product()
         }
     }
 
-    // calculate net amount
-    sales.net_amount = sales.gross_amount - (sales.discount / 100) * sales.gross_amount;
+    sales.net_amount = sales.gross_amount - (sales.discount / 100) * sales.gross_amount; // calculate net amount
 
     draw_separator(true, false);
-    printf("\n%48s   %.2f", "Gross Amount", sales.gross_amount);
-    printf("\n%48s   %.2f%%", "Discount", sales.discount);
-    printf("\n%48s   %.2f", "Net Amount", sales.net_amount);
+    printf("\n%31s %-18s %.2f", " ", "Gross Amount", sales.gross_amount);
+    printf("\n%31s %-18s %.2f%%", " ", "Discount", sales.discount);
+    printf("\n%31s %-18s %.2f", " ", "Net Amount", sales.net_amount);
     draw_separator(true, true);
 
     // get tender
@@ -1975,6 +2019,8 @@ void sell_product()
     sales.date_time = get_current_datetime(); // current current date & time
 
     sales.sales_id = generate_sales_id(); // generate sales id
+
+    sales.employee_id = employee_id; // assign employee id
 
     // assign sales id to each product
     for (i = 0; i < selling_product_count; i++)

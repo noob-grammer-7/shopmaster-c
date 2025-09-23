@@ -7,7 +7,7 @@
 #define COMMON_FUNCTIONS_H
 
 // variables
-const char app_name[29] = "Shop Master - Shop Management";
+const char app_name[30] = "Shop Master - Shop Management";
 
 // functions declaration
 void common_clear_screen();

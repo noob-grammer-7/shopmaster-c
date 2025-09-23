@@ -58,7 +58,7 @@ void main_menu()
         switch (choice)
         {
         case '1':
-            sell_product(); // sell product
+            sell_product(final_employee_id); // sell product
             break;
         case '2':
             search_product(); // search product
