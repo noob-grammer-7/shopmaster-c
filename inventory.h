@@ -1555,19 +1555,26 @@ void generate_invoice(Sales sales, Customer customer, int product_count, Product
 
     printf("%s\n", shop.name);
     printf("%s, %s - %d\n", shop.tole_village, shop.vdc_municipality, shop.ward);
+    printf("PAN : %s\n", shop.pan);
     printf("%s\n", shop.contact_number);
 
     // customer details
     printf("\nBill Number   : %d", sales.sales_id);
+
+    capitalize_first_character(customer.first);
+    capitalize_first_character(customer.last);
+
     printf("\nCustomer Name : %s %s\n", customer.first, customer.last);
 
     // products
     view_product_list(product_count, products);
+
     printf("\n\n%31s %-18s %.2f", " ", "Gross Amount", sales.gross_amount);
     printf("\n\n%31s %-18s %.2f%%", " ", "Discount", sales.discount);
     printf("\n\n%31s %-18s %.2f", " ", "Net Amount", sales.net_amount);
     printf("\n\n%31s %-18s %.2f", " ", "Tender", sales.tender);
     printf("\n\n%31s %-18s %.2f\n", " ", "Change", sales.change);
+
     draw_separator(true, false); // separator
 }
 

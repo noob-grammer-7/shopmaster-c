@@ -18,7 +18,7 @@ void main_menu(); // main menu
 
 int main()
 {
-    final_employee_id = log_in_employee();  // login and set employee id
+    final_employee_id = log_in_employee(); // login and set employee id
 
     if (final_employee_id != 0)
     {

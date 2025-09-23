@@ -12,8 +12,7 @@ char buffer[50];
 // variables
 typedef struct
 {
-    char name[40], contact_number[15];
-    char currency[5];
+    char name[40], contact_number[15], currency[5], pan[20];
     struct Address
     {
         int ward;
@@ -222,6 +221,9 @@ void update_shop_details()
 // get shop details
 void get_shop_details(Shop *ptr)
 {
+    int i;
+    bool valid_pan;
+
     // name
     printf("\nName                : ");
     fgets(ptr->name, sizeof(ptr->name), stdin);
@@ -233,7 +235,7 @@ void get_shop_details(Shop *ptr)
     fgets(ptr->tole_village, sizeof(ptr->tole_village), stdin);
     ptr->tole_village[strcspn(ptr->tole_village, "\n")] = '\0';
     strlwr(ptr->tole_village);
-    
+
     // address :: municipality
     printf("\nVDC/Municipality    : ");
     fgets(ptr->vdc_municipality, sizeof(ptr->vdc_municipality), stdin);
@@ -261,6 +263,39 @@ void get_shop_details(Shop *ptr)
     fgets(ptr->district, sizeof(ptr->district), stdin);
     ptr->district[strcspn(ptr->district, "\n")] = '\0';
     strlwr(ptr->district); // convert to lowercase
+
+    // pan
+    valid_pan = false;
+
+    while (!valid_pan)
+    {
+        valid_pan = true;
+
+        printf("\nPAN                 : ");
+        fgets(buffer, sizeof(buffer), stdin);
+
+        buffer[strcspn(buffer, "\n")] = '\0'; // remove trailing newline
+
+        for (i = 0; buffer[i] != '\0'; i++)
+        {
+            if (!isdigit(buffer[i]))
+            {
+                valid_pan = false;
+                break;
+            }
+        }
+
+        if (valid_pan)
+        {
+            sscanf(buffer, "%s", ptr->pan);
+            break;
+        }
+        else
+        {
+            printf("\nInvalid Number! Press enter key to try again.");
+            getchar();
+        }
+    }
 
     // address :: contact number
     printf("\nContact Number      : ");
@@ -303,10 +338,11 @@ void view_shop_details(Shop *shop)
 
     get_word_case(shop->name);
 
-    printf("Name           : %s\n\n", shop->name);
-    printf("Address        : %s, %s - %d, %s\n\n", shop->tole_village, shop->vdc_municipality, shop->ward, shop->district);
-    printf("Contact Number : %s\n\n", shop->contact_number);
-    printf("Currency       : %s\n\n", shop->currency);
+    printf("Name               : %s\n\n", shop->name);
+    printf("Address            : %s, %s - %d, %s\n\n", shop->tole_village, shop->vdc_municipality, shop->ward, shop->district);
+    printf("PAN                : %s\n\n", shop->pan);
+    printf("Contact Number     : %s\n\n", shop->contact_number);
+    printf("Currency           : %s\n\n", shop->currency);
 }
 
 // get currency
