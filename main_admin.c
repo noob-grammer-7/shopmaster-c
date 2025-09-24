@@ -47,6 +47,7 @@ int main()
             else
             {
                 printf("\nLogin failed!\n");
+                getchar();
                 break;
             }
         }
@@ -166,7 +167,7 @@ void inventory_management_menu()
             view_out_of_stock_products(); // out of stock products
             break;
         case '5':
-            search_product(); // search product
+            search_product_menu(); // search product menu
             break;
         case '6':
             restock_product(); // restock product
@@ -308,7 +309,7 @@ void customer_management_menu()
     char options[4][16] = {
         "View Customers",
         "Search Customer",
-        "Delete Customer",
+        // "Delete Customer",
         "Go back",
     };
 
@@ -318,12 +319,12 @@ void customer_management_menu()
 
         printf("CUSTOMER MANAGEMENT MENU\n\n");
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < 3; i++)
         {
             common_show_option(i + 1, options[i]);
         }
 
-        printf("Your choice [1-4] : ");
+        printf("Your choice [1-3] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 
@@ -335,10 +336,10 @@ void customer_management_menu()
         case '2':
             search_customer_menu(); // search customer menu
             break;
+        // case '3':
+        // delete_customer_menu(); // delete customer menu
+        // break;
         case '3':
-            delete_customer_menu(); // delete customer menu
-            break;
-        case '4':
             return;
         default:
             printf("\nInvalid choice. Press enter key to try again.");

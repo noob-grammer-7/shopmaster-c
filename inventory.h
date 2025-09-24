@@ -39,7 +39,9 @@ void update_product();               // update product
 void restock_product();              // restock product
 void show_sold_products();           // show sold products
 
-void search_product(); // search product
+void search_product_menu();    // search product menu
+void search_product_by_id();   // search product by id
+void search_product_by_name(); // search product by name
 
 bool fetch_product_details(int, Product *); // fetch product details
 int fetch_available_products(Product **);   // fetch available products
@@ -475,8 +477,57 @@ void show_sold_products()
     getchar();
 }
 
-// search product
-void search_product()
+// search product menu
+void search_product_menu()
+{
+    int i;
+    char choice;
+    char options[3][20] = {
+        "Search By ID",
+        "Search By Name",
+        "Go Back",
+    };
+
+    while (1)
+    {
+
+        common_header();
+
+        printf("SEARCH PRODUCT MENU\n\n");
+
+        for (i = 0; i < 3; i++)
+        {
+            common_show_option(i + 1, options[i]);
+        }
+
+        printf("Your choice [1-3] : ");
+
+        fgets(buffer, sizeof(buffer), stdin);
+        sscanf(buffer, " %c", &choice);
+
+        switch (choice)
+        {
+        case '1':
+            search_product_by_id(); // search product by id
+            break;
+        case '2':
+            search_product_by_name(); // search product by name
+            break;
+        case '3':
+            return;
+        default:
+            printf("\nInvalid choice! Press enetr key to try again.");
+            getchar();
+        }
+    }
+
+    printf("Press enter key to continue.");
+
+    getchar();
+}
+
+// search product by id
+void search_product_by_id()
 {
     int id;
     bool product_found = false;
@@ -485,7 +536,7 @@ void search_product()
 
     common_header();
 
-    printf("SEARCH PRODUCT\n\n");
+    printf("SEARCH PRODUCT BY ID\n\n");
 
     // get product id
     printf("Enter the product ID : ");
@@ -513,6 +564,71 @@ void search_product()
 
         printf("Press enter key to continue.");
     }
+
+    getchar();
+}
+
+// search product
+void search_product_by_name()
+{
+    int i, count = 0, product_count;
+    char name[30];
+    bool product_found = false;
+
+    Product *products;
+
+    common_header();
+
+    printf("SEARCH PRODUCT BY NAME\n\n");
+
+    // fetch all products
+    product_count = fetch_products(&products);
+
+    if (product_count == 0)
+    {
+        printf("No product has been added yet! Press enter key to continue.");
+        getchar();
+        return;
+    }
+
+    // get product name
+    printf("Enter the product name : ");
+    fgets(name, sizeof(name), stdin);
+    name[strcspn(name, "\n")] = '\0';
+
+    strlwr(name); // convert string into lowercase
+
+    common_header();
+
+    printf("Searching for %s.\n\n", name);
+
+    printf("----------------------------------------------------------------------------------------\n");
+    printf("%-8s %-8s %-24s %-9s %-7s %-13s %s\n", "S.N.", "ID", "Name", "Price", "Qty.", "Total Price", "Is Available");
+    printf("----------------------------------------------------------------------------------------\n");
+
+    // search product
+    for (i = 0; i < product_count; i++)
+    {
+        // printf("%s\n", products[i].name);
+        if (strcmp(name, strlwr(products[i].name)) == 0)
+        {
+            product_found = true;
+            get_word_case(products[i].name);
+            printf("%-8d %-8d %-24s %-9.2f %-7d %-13.2f %s\n", ++count, products[i].id, products[i].name, products[i].price, products[i].quantity, products[i].price * products[i].quantity, products[i].is_available ? "Yes" : "No");
+        }
+    }
+
+    if (!product_found)
+    {
+        printf("\nCouldn't find %s. Press enter key to continue.", name);
+    }
+    else
+    {
+        printf("----------------------------------------------------------------------------------------\n");
+        printf("\nPress enter key to continue.");
+    }
+
+    free(products);
 
     getchar();
 }

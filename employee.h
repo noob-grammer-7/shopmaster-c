@@ -230,6 +230,7 @@ int log_in_employee()
     if (employees_count == 0)
     {
         printf("\nSystem has not been set yet!\n");
+        getchar();
         return id;
     }
 
@@ -284,8 +285,8 @@ int log_in_employee()
             else
             {
                 printf("\nYou entered your credentials incorrectly 3 times.\n\nExiting the program.\n");
+                getchar();
                 exit(1);
-                break;
             }
         }
     }
