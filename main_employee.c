@@ -51,7 +51,7 @@ void main_menu()
             common_show_option(i + 1, options[i]);
         }
 
-        printf("\nYour choice [1-5] : ");
+        printf("Your choice [1-5] : ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 
@@ -61,7 +61,7 @@ void main_menu()
             sell_product(final_employee_id); // sell product
             break;
         case '2':
-            search_product(); // search product
+            search_product_menu(); // search product
             break;
         case '3':
             view_products(false); // view all products
@@ -75,7 +75,7 @@ void main_menu()
         case '6':
             return;
         default:
-            printf("\nInvalid choice! Press enter key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }

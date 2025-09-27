@@ -77,8 +77,8 @@ void show_customer_details(Customer *ptr)
     capitalize_first_character(ptr->last);
 
     printf("CUSTOMER DETAILS\n\n");
-    printf("Sales ID : %d\n\n", ptr->sales_id);
-    printf("Name     : %s %s\n\n", ptr->first, ptr->last);
+    printf("Sales ID    :: %d\n\n", ptr->sales_id);
+    printf("Name        :: %s %s\n\n", ptr->first, ptr->last);
 }
 
 // view customers
@@ -93,7 +93,7 @@ void view_customers()
 
     if (customer_count == 0)
     {
-        printf("No customers found. Press enter key to continue.");
+        show_message(warning, "No customers found!", true, 0, 2);
         getchar();
         return;
     }
@@ -104,7 +104,7 @@ void view_customers()
     {
         capitalize_first_character(customers[i].first);
         capitalize_first_character(customers[i].last);
-        
+
         printf("%-8d %-12d %s %s\n", i + 1, customers[i].sales_id, customers[i].first, customers[i].last);
     }
 
@@ -209,17 +209,17 @@ void delete_customer_menu()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid input. Press enter key to continue.");
+        show_message(warning, "Invalid input!", true, 1, 2);
     }
     else
     {
         if (delete_customer_by_sales_id(id)) // delete customer by sales id
         {
-            printf("\nCustomer deleted successfully. Press enter key to continue.");
+            show_message(success, "Customer deleted successfully.", true, 1, 2);
         }
         else
         {
-            printf("\nCouldn't find customer. Press enter key to continue.");
+            show_message(failure, "Couldn't find customer.", true, 1, 2);
         }
     }
     getchar();
@@ -303,7 +303,7 @@ void search_customer_menu()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid sales id. Press enter key to continue.");
+        show_message(warning, "Invalid sales ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -312,7 +312,7 @@ void search_customer_menu()
 
     if (!status)
     {
-        printf("\nCouldn't find customer. Press enter key to continue.");
+        show_message(warning, "Couldn't find customer!", true, 1, 2);
         getchar();
         return;
     }
@@ -321,7 +321,7 @@ void search_customer_menu()
     common_header();
     show_customer_details(&customer); // show customer details
 
-    printf("Enter any key to continue.");
+    printf("\nPress enter key to continue.");
 
     getchar();
 }

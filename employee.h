@@ -53,6 +53,8 @@ void add_employee()
 
     common_header();
 
+    printf("ADD NEW EMPLOYEE\n\n");
+
     // get username
     printf("Enter username       : ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -62,7 +64,7 @@ void add_employee()
 
     if (username_exists)
     {
-        printf("\n\nSorry, this username is already taken. Press enter key to continue.");
+        show_message(failure, "Sorry, this username is already taken!", true, 1, 2);
         getchar();
         return;
     }
@@ -79,13 +81,13 @@ void add_employee()
     view_employee_details(true, &employee); // show employee details
 
     // ask for final choice :: add || abort
-    printf("\nDo you want to add this employee [y/n]? ");
+    printf("Do you want to add this employee [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nAdding employee cancelled. Press enter key to continue.");
+        show_message(warning, "Adding employee cancelled.", true, 1, 2);
         getchar();
         return;
     }
@@ -103,11 +105,11 @@ void add_employee()
 
     if (fwrite(&employee, sizeof(Employee), 1, fp))
     {
-        printf("\n\nNew employee added successfully. Press enter key to continue.");
+        show_message(success, "New employee added successfully.", true, 1, 2);
     }
     else
     {
-        printf("\n\nEmployee couldn't be added. Press enter key to contnue.");
+        show_message(failure, "Employee couldn't be added!", true, 1, 2);
     }
 
     fclose(fp);
@@ -229,7 +231,8 @@ int log_in_employee()
 
     if (employees_count == 0)
     {
-        printf("\nSystem has not been set yet!\n");
+        common_header();
+        show_message(warning, "System has not been set yet!", false, 1, 2);
         getchar();
         return id;
     }
@@ -269,11 +272,11 @@ int log_in_employee()
         }
         else
         {
-            printf("\nInvalid Credentials!\n");
+            show_message(failure, "Invalid Credentials!", false, 1, 2);
 
             if (try_count < 3)
             {
-                printf("\nDo you want to try again [y/n]? ");
+                printf("Do you want to try again [y/n]? ");
                 fgets(buffer, sizeof(buffer), stdin);
                 sscanf(buffer, " %c", &choice);
 
@@ -284,7 +287,8 @@ int log_in_employee()
             }
             else
             {
-                printf("\nYou entered your credentials incorrectly 3 times.\n\nExiting the program.\n");
+                show_message(failure, "You entered your credentials incorrectly 3 times.", false, 1, 2);
+                show_message(info, "Exiting the program.", false, 1, 2);
                 getchar();
                 exit(1);
             }
@@ -310,7 +314,7 @@ void search_employee()
 
     if (!sscanf(buffer, "%d", &emp_id))
     {
-        printf("\nInvalid product ID. Press enter key to continue.");
+        show_message(warning, "Invalid employee ID!", true, 1, 2);
     }
     else
     {
@@ -318,7 +322,7 @@ void search_employee()
 
         if (!exmployee_exists)
         {
-            printf("\nNo employee found with the ID : %d. Press enter key to continue.", emp_id);
+            show_message(warning, "Couldn't find employee with this ID.", true, 1, 2);
         }
         else
         {
@@ -327,7 +331,7 @@ void search_employee()
             printf("EMPLOYEE DETAILS\n\n");
             view_employee_details(false, &employee); // view employee details
 
-            printf("Press enter key to continue.");
+            printf("\nPress enter key to continue.");
         }
     }
 
@@ -348,11 +352,11 @@ void remove_employee()
 
     common_header();
 
-    printf("EMPLOYEES\n\n");
+    printf("REMOVE EMPLOYEE\n");
 
     if (employee_count == 0)
     {
-        printf("No employee has been added yet. Press enter key to continue.");
+        show_message(info, "No employee has been added yet!", true, 1, 2);
         getchar();
         return;
     }
@@ -362,7 +366,7 @@ void remove_employee()
 
     if (!sscanf(buffer, "%d", &employee_id))
     {
-        printf("\nInvalid employee ID. Press enter key to continue.");
+        show_message(failure, "Invalid employee ID!", true, 1, 2);
     }
     else
     {
@@ -370,7 +374,7 @@ void remove_employee()
 
         if (!id_exists)
         {
-            printf("\n\nCouldn't find employee with the provided ID. Press enter key to continue.");
+            show_message(warning, "Couldn't find employee with the provided ID!", true, 1, 2);
             free(employees);
             getchar();
             return;
@@ -388,7 +392,7 @@ void remove_employee()
 
         if (choice != 'y' && choice != 'Y')
         {
-            printf("\nEmployment removal cancelled. Press enter key to continue.");
+            show_message(warning, "Employment removal cancelled!", true, 1, 2);
             free(employees);
             getchar();
             return;
@@ -410,8 +414,7 @@ void remove_employee()
                 fclose(fp_new);
             }
 
-            printf("Couldn't remove product.");
-            free(employees);
+            show_message(failure, "Couldn't remove product!", true, 1, 2);
             getchar();
             return;
         }
@@ -433,17 +436,17 @@ void remove_employee()
             // rename new file same as old file
             if (rename("new_employees.txt", "employees.txt") == 0)
             {
-                printf("\nEmployee removed successfully!");
+                show_message(success, "Employee removed successfully!", true, 1, 2);
             }
             else
             {
-                printf("\nCouldn't remove an employee.");
+                show_message(failure, "Couldn't remove an employee!", true, 1, 2);
             }
         }
         else
         {
             remove("new_employees.txt"); // remove new file
-            printf("\nCouldn't remove an employee.");
+            show_message(failure, "Couldn't remove an employee!", true, 1, 2);
         }
 
         free(employees);
@@ -468,11 +471,11 @@ void employee_profile(int id)
     if (employee_exists)
     {
         view_employee_details(false, &employee);
-        printf("Enter any key to continue.");
+        printf("\nPress enter key to continue.");
     }
     else
     {
-        printf("Couldn't find your details. Press enter key to continue.");
+        show_message(warning, "Couldn't find your details!", true, 1, 2);
     }
 
     getchar();
@@ -483,16 +486,16 @@ void view_employee_details(bool isNew, Employee *emp)
 {
     if (!isNew)
     {
-        printf("ID             : %d\n\n", emp->id);
+        printf("ID                :: %d\n\n", emp->id);
     }
 
     capitalize_first_character(emp->first);
     capitalize_first_character(emp->last);
 
-    printf("Name           : %s %s\n\n", emp->first, emp->last);
-    printf("Username       : %s\n\n", emp->username);
-    printf("Password       : %s\n\n", emp->password);
-    printf("Contact Number : %s\n\n", emp->contact_number);
+    printf("Name              :: %s %s\n\n", emp->first, emp->last);
+    printf("Username          :: %s\n\n", emp->username);
+    printf("Password          :: %s\n\n", emp->password);
+    printf("Contact Number    :: %s\n\n", emp->contact_number);
 }
 
 // update employee details
@@ -509,19 +512,21 @@ void update_employee_details()
 
     common_header();
 
+    printf("UPDATE EMPLOYEE DETAILS\n");
+
     if (employee_count == 0)
     {
-        printf("No employees has been added yet! Press enter key to continue.");
+        show_message(info, "No employees has been added yet!", true, 1, 2);
         getchar();
         return;
     }
 
-    printf("\nEnter an employee ID to update employee password : ");
+    printf("\nEnter an employee ID to update : ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &employee_id))
     {
-        printf("\nInvalid product ID. Press enter key to continue.");
+        show_message(warning, "Invalid employee ID!", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -532,7 +537,7 @@ void update_employee_details()
 
     if (!id_exists)
     {
-        printf("\n\nCouldn't find employee ID. Press enter key to continue.");
+        show_message(warning, "Couldn't find employee ID!", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -541,23 +546,25 @@ void update_employee_details()
     // show employee details
     common_header();
 
-    printf("PRODUCT DETAILS \n\n");
+    printf("EMPLOYEE DETAILS \n\n");
     view_employee_details(false, &old_employee); // view employee's old details
 
     // ask for admin's choice
-    printf("Are you sure you want to update the password of this employee [y/n]? ");
+    printf("Are you sure you want to update the details of this employee [y/n]? ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nEmployee password updation cancelled. Press enter key to continue.");
+        show_message(warning, "Employee detail updation cancelled!", true, 1, 2);
         getchar();
         return;
     }
 
+    printf("\nGETTING NEW DETAILS\n\n");
+
     // get employee details
-    printf("\nEnter username   : ");
+    printf("Enter username       : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", old_employee.username);
     old_employee.username[strcspn(old_employee.username, "\n")] = '\0';
@@ -566,7 +573,7 @@ void update_employee_details()
 
     if (username_exists)
     {
-        printf("\nThis username is not available. Press enter key to continue.");
+        show_message(failure, "This username is not available.", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -581,7 +588,7 @@ void update_employee_details()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nEmployee detail updatation cancelled.");
+        show_message(warning, "Employee detail updatation cancelled.", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -603,7 +610,7 @@ void update_employee_details()
             fclose(fp_new);
         }
 
-        printf("\nCouldn't update employee password. Press enter key to continue.");
+        show_message(failure, "Couldn't update employee password!", true, 1, 2);
     }
     else
     {
@@ -627,17 +634,17 @@ void update_employee_details()
             // rename new file same as old file
             if (rename("new_employees.txt", "employees.txt") == 0)
             {
-                printf("\nEmployee details updated successfully. Press enter key to continue.");
+                show_message(success, "Employee details updated successfully.", true, 1, 2);
             }
             else
             {
-                printf("\nEmployee details couldn't be updated. Press enter key to continue.");
+                show_message(failure, "Employee details couldn't be updated!", true, 1, 2);
             }
         }
         else
         {
             remove("new_employees.txt"); // remove new file
-            printf("\nEmployee details couldn't be updated. Press enter key to continue.");
+            show_message(failure, "Employee details couldn't be updated", true, 1, 2);
         }
     }
 
@@ -661,19 +668,21 @@ void update_employee_password()
 
     common_header();
 
+    printf("UPDATE EMPLOYEE PASSWORD\n");
+
     if (employee_count == 0)
     {
-        printf("No employees has been added yet! Press enter key to continue.");
+        show_message(warning, "No employees has been added yet!", true, 1, 2);
         getchar();
         return;
     }
 
-    printf("\nEnter an employee ID to update employee password : ");
+    printf("\nEnter an employee ID to update : ");
     fgets(buffer, sizeof(buffer), stdin);
 
     if (!sscanf(buffer, "%d", &employee_id))
     {
-        printf("\nInvalid product ID. Press enter key to continue.");
+        printf("\nInvalid employee ID.");
         free(employees);
         getchar();
         return;
@@ -683,7 +692,7 @@ void update_employee_password()
 
     if (!id_exists)
     {
-        printf("\n\nCouldn't find employee ID. Press enter key to continue.");
+        show_message(warning, "Couldn't find employee with this ID!", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -702,11 +711,13 @@ void update_employee_password()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nEmployee password updation cancelled. Press enter key to continue.");
+        show_message(info, "Employee password updation cancelled!", true, 1, 2);
         free(employees);
         getchar();
         return;
     }
+
+    printf("\nGETTING NEW DETAILS \n");
 
     // get new password
     printf("\nEnter new password : ");
@@ -720,7 +731,7 @@ void update_employee_password()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nEmployee password updation cancelled. Press enter key to continue.");
+        show_message(warning, "Employee password updation cancelled!", true, 1, 2);
         free(employees);
         getchar();
         return;
@@ -742,7 +753,7 @@ void update_employee_password()
             fclose(fp_new);
         }
 
-        printf("\nCouldn't update employee password. Press enter key to continue.");
+        show_message(failure, "Couldn't update employee password.", true, 1, 2);
     }
     else
     {
@@ -766,18 +777,18 @@ void update_employee_password()
         if (remove("employees.txt") != 0)
         {
             remove("new_employees.txt"); // remove new file
-            printf("\nEmployee account password couldn't be updated. Press enter key to continue.");
+            show_message(failure, "Employee account password couldn't be updated!", true, 1, 2);
         }
         else
         {
             // rename new file same as old file
             if (rename("new_employees.txt", "employees.txt") != 0)
             {
-                printf("\nEmployee account password couldn't be updated. Press enter key to continue.");
+                show_message(failure, "Employee account password couldn't be updated!", true, 1, 2);
             }
             else
             {
-                printf("\nEmployee account password updated successfully. Press enter key to continue.");
+                show_message(success, "Employee account password updated successfully.", true, 1, 2);
             }
         }
     }
@@ -870,15 +881,20 @@ void view_employees()
 
     employee_count = fetch_employees(&employees);
 
+    printf("ALL EMPLOYEES\n\n");
+
     if (employee_count == 0)
     {
-        printf("\nNo employees has been added yet!");
+        show_message(info, "No employees has been added yet!", true, 0, 2);
         free(employees);
         getchar();
         return;
     }
 
+    printf("-----------------------------------------------------------------------------\n");
     printf("%-5s %-8s %-20s %-14s %-16s %s\n", "S.N.", "ID", "Name", "Username", "Contact Number", "Password");
+    printf("-----------------------------------------------------------------------------\n");
+
     for (i = 0; i < employee_count; i++)
     {
         capitalize_first_character(employees[i].first);
@@ -891,7 +907,9 @@ void view_employees()
         printf("%-5d %-8d %-20s %-14s %-16s %s\n", i + 1, employees[i].id, full_name, employees[i].username, employees[i].contact_number, employees[i].password);
     }
 
-    printf("\nPress enter key to continue...");
+    printf("-----------------------------------------------------------------------------\n");
+
+    printf("\nPress enter key to continue.");
 
     free(employees);
 

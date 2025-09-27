@@ -107,7 +107,7 @@ void add_product()
 
         if (choice != 'y' && choice != 'Y')
         {
-            printf("\nProduct addition cancelled. Press enter key to continue.");
+            show_message(warning, "Product addition cancelled!", true, 1, 2);
             getchar();
             return;
         }
@@ -119,18 +119,18 @@ void add_product()
 
         if (!fp)
         {
-            printf("\nProduct couldn't be added. Press enter key to continue.");
+            show_message(failure, "\nProduct couldn't be added!", true, 1, 2);
             getchar();
             return;
         }
 
         if (fwrite(&product, sizeof(Product), 1, fp))
         {
-            printf("\nProduct added successfully.");
+            show_message(success, "Product added successfully.", false, 1, 2);
         }
         else
         {
-            printf("\nProduct couldn't be added. Press enter key to continue.");
+            show_message(failure, "Product couldn't be added!", true, 1, 2);
             getchar();
             return;
         }
@@ -138,7 +138,7 @@ void add_product()
         fclose(fp);
 
         // ask use if they want to add another product
-        printf("\n\nDo you want to add another product [y/n]? ");
+        printf("\nDo you want to add another product [y/n]? ");
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
 
@@ -236,7 +236,7 @@ void update_product()
 
     common_header();
 
-    printf("UPDATE PRODUCT\n\n");
+    printf("UPDATE PRODUCT DETAILS\n\n");
 
     // get product details
     printf("Enter the product ID to update : ");
@@ -244,7 +244,7 @@ void update_product()
 
     if (!sscanf(buffer, "%d", &product_id))
     {
-        printf("\nInvalid product ID. Enter any key to continue.");
+        show_message(warning, "Invalid product ID.", true, 1, 2);
         getchar();
         return;
     }
@@ -253,7 +253,7 @@ void update_product()
 
     if (!product_found)
     {
-        printf("\nNo product found with this ID. Press enter key to continue.");
+        show_message(warning, "No product found with this ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -277,7 +277,7 @@ void update_product()
 
     if (!sscanf(buffer, " %c", &choice))
     {
-        printf("\nInvalid choice. Press enter key to continue..");
+        show_message(warning, "Invalid choice!", true, 1, 2);
         getchar();
         return;
     }
@@ -288,7 +288,7 @@ void update_product()
 
     if (!fp_read || !fp_write)
     {
-        printf("\nAn error occurred. Press enter key to continue.");
+        show_message(failure, "An error occurred!", true, 1, 2);
 
         if (fp_read)
         {
@@ -323,7 +323,14 @@ void update_product()
             remove("updated_products.txt");
         }
 
-        updated ? printf("\nProduct updated successfully. Press enter key to continue.") : printf("\nCouldn't update product details. Press enter key to continue.");
+        if (updated)
+        {
+            show_message(success, "Product updated successfully!", true, 1, 2);
+        }
+        else
+        {
+            show_message(failure, "Couldn't update product details!", true, 1, 2);
+        }
     }
 
     getchar();
@@ -347,7 +354,7 @@ void restock_product()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid product ID.");
+        show_message(failure, "Invalid product ID.", true, 1, 2);
         getchar();
         return;
     }
@@ -356,7 +363,7 @@ void restock_product()
 
     if (!product_found)
     {
-        printf("\nProduct not found with this ID. Press enter key to continue.");
+        show_message(warning, "Product not found with this ID.", true, 1, 2);
         getchar();
         return;
     }
@@ -373,7 +380,7 @@ void restock_product()
 
     if (!sscanf(buffer, "%d", &quantity))
     {
-        printf("\nInvalid quantity. Press enter key to continue.");
+        show_message(warning, "Invalid quantity!", true, 1, 2);
         getchar();
         return;
     }
@@ -381,7 +388,7 @@ void restock_product()
     // stock must be greater than 0
     if (quantity <= 0)
     {
-        printf("\nInvalid product quantity. Press enter key to continue");
+        show_message(warning, "Invalid product quantity!", true, 1, 2);
         getchar();
         return;
     }
@@ -405,7 +412,7 @@ void restock_product()
             fclose(fp_write);
         }
 
-        printf("\nAn error occurred!");
+        show_message(failure, "An error occurred!", true, 1, 2);
         getchar();
 
         return;
@@ -432,7 +439,14 @@ void restock_product()
         remove("new_products.txt");
     }
 
-    updated ? printf("\nStock updated successfully. Press enter key to continue.") : printf("\nCouldn't update stock. Press enter key to continue.");
+    if (updated)
+    {
+        show_message(success, "Stock updated successfully!", true, 1, 2);
+    }
+    else
+    {
+        show_message(failure, "Couldn't update stock!", true, 1, 2);
+    }
 
     getchar();
 }
@@ -450,7 +464,7 @@ void show_sold_products()
 
     if (!fp)
     {
-        printf("No record found! Press enter key to continue.");
+        show_message(info, "No record found!", true, 1, 2);
         getchar();
         return;
     }
@@ -467,7 +481,7 @@ void show_sold_products()
 
     if (product_count == 0)
     {
-        printf("No record found! Press enter key to continue.");
+        show_message(info, "No record found!", true, 1, 2);
     }
     else
     {
@@ -500,7 +514,7 @@ void search_product_menu()
             common_show_option(i + 1, options[i]);
         }
 
-        printf("Your choice [1-3] : ");
+        printf("\nYour choice [1-3] : ");
 
         fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, " %c", &choice);
@@ -516,7 +530,7 @@ void search_product_menu()
         case '3':
             return;
         default:
-            printf("\nInvalid choice! Press enetr key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }
@@ -544,7 +558,7 @@ void search_product_by_id()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid product ID. Press enter key to continue.");
+        show_message(warning, "Invalid product ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -553,7 +567,7 @@ void search_product_by_id()
 
     if (!product_found)
     {
-        printf("\nCouldn't find the product with the ID : %d. Press enter key to continue.", id);
+        show_message(warning, "Couldn't find the product!", true, 1, 2);
     }
     else
     {
@@ -562,7 +576,7 @@ void search_product_by_id()
 
         view_product_details(false, &product); // view product details
 
-        printf("Press enter key to continue.");
+        printf("\nPress enter key to continue.");
     }
 
     getchar();
@@ -586,7 +600,7 @@ void search_product_by_name()
 
     if (product_count == 0)
     {
-        printf("No product has been added yet! Press enter key to continue.");
+        show_message(info, "No product has been added yet!", true, 0, 2);
         getchar();
         return;
     }
@@ -609,7 +623,6 @@ void search_product_by_name()
     // search product
     for (i = 0; i < product_count; i++)
     {
-        // printf("%s\n", products[i].name);
         if (strcmp(name, strlwr(products[i].name)) == 0)
         {
             product_found = true;
@@ -620,7 +633,7 @@ void search_product_by_name()
 
     if (!product_found)
     {
-        printf("\nCouldn't find %s. Press enter key to continue.", name);
+        show_message(warning, "Couldn't find the product!", true, 1, 2);
     }
     else
     {
@@ -774,11 +787,13 @@ void view_products(bool all)
 
     common_header();
 
+    all ? printf("ALL PRODUCTS\n\n") : printf("AVAILABLE PRODUCTS\n\n");
+
     product_count = all ? fetch_products(&products) : fetch_available_products(&products); // fetch products
 
     if (product_count == 0)
     {
-        printf("No product has been added yet. Press enter key to continue.");
+        show_message(info, "No product has been added yet!", true, 0, 2);
         getchar();
         return;
     }
@@ -852,14 +867,16 @@ void view_out_of_stock_products()
 
     common_header();
 
+    printf("OUT OF STOCK PRODUCTS\n\n");
+
     fp = fopen("products.txt", "rb");
 
     if (!fp)
     {
-        printf("No product found! Press enter key to continue.");
+        show_message(info, "No product found!", true, 0, 2);
+        getch();
+        return;
     }
-
-    printf("OUT OF STOCK PRODUCTS\n\n");
 
     // header
     printf("---------------------------------------------------------\n");
@@ -881,13 +898,13 @@ void view_out_of_stock_products()
 
     if (product_count == 0)
     {
-        printf("\nNo product has been added yet! Press enter key to continue.");
+        show_message(info, "No product has been added yet!", true, 0, 2);
     }
     else
     {
         if (out_of_stock_count == 0)
         {
-            printf("\nAll the products are in stock. Press enter key to continue.");
+            show_message(success, "All the products are in stock!", true, 0, 2);
         }
         else
         {
@@ -902,12 +919,12 @@ void view_out_of_stock_products()
 // remove product
 void remove_product()
 {
-    FILE *fp_read, *fp_write;
-    Product product;
-
     int product_id;
     char choice;
     bool product_found, removed = false;
+
+    FILE *fp_read, *fp_write;
+    Product product;
 
     common_header();
 
@@ -919,7 +936,7 @@ void remove_product()
 
     if (!sscanf(buffer, "%d", &product_id))
     {
-        printf("\nInvalid product ID. Enter any key to continue.");
+        show_message(warning, "Invalid product ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -929,7 +946,7 @@ void remove_product()
 
     if (!product_found)
     {
-        printf("\nNo product found with this ID. Press enter key to continue.");
+        show_message(warning, "No product found with this ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -945,7 +962,7 @@ void remove_product()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nProduct removal cancelled. Press enter key to continue.");
+        show_message(info, "\nProduct removal cancelled!", true, 1, 2);
         getchar();
         return;
     }
@@ -980,7 +997,14 @@ void remove_product()
         remove("new_products.txt");
     }
 
-    removed ? printf("\nProduct removed successfully. Press enter key to continue.") : printf("\nProduct couldn't be removed. Press enter key to continue.");
+    if (removed)
+    {
+        show_message(success, "Product removed successfully!", true, 1, 2);
+    }
+    else
+    {
+        show_message(failure, "Product couldn't be removed!", true, 1, 2);
+    }
 
     getchar();
 }
@@ -1029,7 +1053,7 @@ void show_all_sales()
 
     if (sales_count == 0)
     {
-        printf("No sales report found! Press enter key to continue.");
+        show_message(info, "No sales report found!", true, 0, 2);
         getchar();
         return;
     }
@@ -1179,7 +1203,7 @@ void view_todays_sales_report()
 
     if (total_sales_count == 0)
     {
-        printf("No sales report found. Press enter key to continue.");
+        show_message(info, "No sales report found!", true, 0, 2);
         getchar();
         return;
     }
@@ -1204,12 +1228,11 @@ void view_todays_sales_report()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales report found. Press enter key to continue.");
+        show_message(info, "No sales report found!", true, 1, 2);
     }
     else
     {
         show_sales_report_footer(total_gross, total_net);
-
         printf("\nPress enter key to continue.");
     }
 
@@ -1258,7 +1281,7 @@ void search_sales_report_menu()
         case '6':
             return;
         default:
-            printf("\nInvalid Choice. Press enter key to try again");
+            show_message(warning, "Invalid Choice!", true, 1, 2);
             getchar();
         }
     }
@@ -1282,7 +1305,7 @@ void search_annual_sales_report()
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press enter key to continue.");
+        show_message(warning, "Invalid year!", true, 1, 2);
         getchar();
         return;
     }
@@ -1291,7 +1314,7 @@ void search_annual_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press enter key to continue.");
+        show_message(warning, "No sales report found!", true, 1, 2);
         getchar();
         return;
     }
@@ -1319,7 +1342,7 @@ void search_annual_sales_report()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales report found for the year : %d.\n", year);
+        show_message(info, "No sales report found!", false, 1, 2);
     }
     else
     {
@@ -1349,7 +1372,7 @@ void search_monthly_sales_report()
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press enter key to continue.");
+        show_message(warning, "Invalid year!", true, 1, 2);
         getchar();
         return;
     }
@@ -1360,7 +1383,7 @@ void search_monthly_sales_report()
 
     if (!sscanf(buffer, "%d", &month))
     {
-        printf("\n\nInvalid month. Press enter key to continue.");
+        show_message(warning, "Invalid month!", true, 1, 2);
         getchar();
         return;
     }
@@ -1368,7 +1391,7 @@ void search_monthly_sales_report()
     // check for the valididy of the month
     if (month <= 0 || month > 12)
     {
-        printf("\n\nInvalid month. Press enter key to continue.");
+        show_message(warning, "Invalid month!", true, 1, 2);
         getchar();
         return;
     }
@@ -1377,7 +1400,7 @@ void search_monthly_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press enter key to continue.");
+        show_message(warning, "No sales report found!", true, 1, 2);
         getchar();
         return;
     }
@@ -1409,7 +1432,7 @@ void search_monthly_sales_report()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales report found.\n");
+        show_message(info, "No sales report found!", false, 1, 2);
     }
     else
     {
@@ -1441,7 +1464,7 @@ void search_daily_sales_report()
 
     if (!sscanf(buffer, "%d", &year))
     {
-        printf("\n\nInvalid year. Press enter key to continue.");
+        show_message(warning, "Invalid year!", true, 1, 2);
         getchar();
         return;
     }
@@ -1452,7 +1475,7 @@ void search_daily_sales_report()
 
     if (!sscanf(buffer, "%d", &month))
     {
-        printf("\n\nInvalid month. Press enter key to continue.");
+        show_message(warning, "Invalid month!", true, 1, 2);
         getchar();
         return;
     }
@@ -1460,7 +1483,7 @@ void search_daily_sales_report()
     // check for the valididy of the month
     if (month <= 0 || month > 12)
     {
-        printf("\n\nInvalid month. Press enter key to continue.");
+        show_message(warning, "Invalid month!", true, 1, 2);
         getchar();
         return;
     }
@@ -1471,7 +1494,7 @@ void search_daily_sales_report()
 
     if (!sscanf(buffer, "%d", &day))
     {
-        printf("\n\nInvalid day. Press enter key to continue.");
+        show_message(warning, "Invalid day!", true, 1, 2);
         getchar();
         return;
     }
@@ -1479,7 +1502,7 @@ void search_daily_sales_report()
     // check for the valididy of the month
     if (day <= 0 || day > 31)
     {
-        printf("\n\nInvalid day. Press enter key to continue.");
+        show_message(warning, "Invalid day!", true, 1, 2);
         getchar();
         return;
     }
@@ -1488,7 +1511,7 @@ void search_daily_sales_report()
 
     if (all_sales_count == 0)
     {
-        printf("\n\nNo sales report found. Press enter key to continue.");
+        show_message(info, "No sales report found!", true, 1, 2);
         getchar();
         return;
     }
@@ -1525,7 +1548,7 @@ void search_daily_sales_report()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales report found.\n");
+        show_message(info, "No sales report found!", false, 1, 2);
     }
     else
     {
@@ -1552,7 +1575,7 @@ void search_sales_by_id()
 
     if (all_sales_count == 0)
     {
-        printf("No sales report found!");
+        show_message(info, "No sales report found!", true, 0, 2);
         getchar();
         return;
     }
@@ -1563,7 +1586,7 @@ void search_sales_by_id()
 
     if (!sscanf(buffer, "%d", &id))
     {
-        printf("\nInvalid ID! Press enter key to continue");
+        show_message(warning, "Invalid ID!", true, 1, 2);
         getchar();
     }
 
@@ -1602,7 +1625,7 @@ void search_sales_by_id()
 
     if (!sales_record_found)
     {
-        printf("\nCouldn't find the sales record. Press enter key to continue.");
+        show_message(info, "Couldn't find the sales record!", true, 1, 2);
     }
 
     free(all_sales);
@@ -1633,7 +1656,7 @@ void search_sales_by_customer_name()
 
     if (all_sales_count == 0)
     {
-        printf("No sales report found! Press enter to continue.");
+        show_message(info, "No sales report found!", true, 0, 2);
         free(all_sales);
         free(all_customers);
         getchar();
@@ -1642,7 +1665,7 @@ void search_sales_by_customer_name()
 
     if (all_customer_count == 0)
     {
-        printf("No customer found! Press enter to try again.");
+        show_message(warning, "No customer found!", true, 1, 2);
         free(all_sales);
         free(all_customers);
         getchar();
@@ -1710,7 +1733,7 @@ void search_sales_by_customer_name()
 
     if (sales_count == 0)
     {
-        printf("\nNo sales record found! Press enter to continue.");
+        show_message(info, "No sales record found!", true, 1, 2);
     }
     else
     {
@@ -1816,7 +1839,7 @@ void search_invoice()
 
     if (!sscanf(buffer, "%d", &sales_id))
     {
-        printf("\nInvalid ID! Press enter key to continue.");
+        show_message(failure, "Invalid ID!", true, 1, 2);
         getchar();
         return;
     }
@@ -1825,7 +1848,7 @@ void search_invoice()
 
     if (!sales_exists)
     {
-        printf("\nCouldn't find the invoice. Press enter key to continue.");
+        show_message(warning, "Couldn't find the invoice!", true, 1, 2);
         getchar();
         return;
     }
@@ -1834,7 +1857,7 @@ void search_invoice()
 
     if (!customer_exists)
     {
-        printf("\nCouldn't find the customer details. Press enter key to continue.");
+        show_message(warning, "Couldn't find the customer details!", true, 1, 2);
         getchar();
         return;
     }
@@ -1843,7 +1866,7 @@ void search_invoice()
 
     if (product_count == 0)
     {
-        printf("\nCouldn't find the sold products. Press enter key to continue.");
+        show_message(warning, "Couldn't find the sold products!", true, 1, 2);
     }
     else
     {
@@ -1909,13 +1932,13 @@ void sell_product(int employee_id)
     Customer customer;
 
     common_header();
-    printf("SELL PRODUCT\n\n");
+    printf("SELL PRODUCT\n");
 
     existing_product_count = fetch_available_products(&existing_products); // fetch available products
 
     if (existing_product_count == 0)
     {
-        printf("No product has been added yet. Press enter key to continue.");
+        show_message(info, "No product has been added yet!", true, 1, 2);
         getchar();
         return;
     }
@@ -1938,7 +1961,9 @@ void sell_product(int employee_id)
 
         if (!sscanf(buffer, "%d", &id))
         {
-            printf("\nInvalid ID!\n\nDo you want to try again [y/n]? ");
+            show_message(failure, "Invalid ID!", false, 1, 2);
+            printf("Do you want to try again [y/n]? ");
+
             fgets(buffer, sizeof(buffer), stdin);
             sscanf(buffer, " %c", &choice);
 
@@ -1964,7 +1989,8 @@ void sell_product(int employee_id)
 
             if (product_already_added)
             {
-                printf("\nThis product is already added!\n\nDo you want to add another product [y/n]? ");
+                show_message(warning, "This product is already added!", false, 1, 2);
+                printf("Do you want to add another product [y/n]? ");
                 fgets(buffer, sizeof(buffer), stdin);
                 sscanf(buffer, " %c", &choice);
 
@@ -1991,7 +2017,9 @@ void sell_product(int employee_id)
 
                 if (!product_exists)
                 {
-                    printf("\nProduct not found!\n\nDo you want to try again [y/n]? ");
+                    show_message(warning, "Product not found!", false, 1, 2);
+                    printf("Do you want to try again [y/n]? ");
+
                     fgets(buffer, sizeof(buffer), stdin);
                     sscanf(buffer, " %c", &choice);
 
@@ -2005,7 +2033,8 @@ void sell_product(int employee_id)
 
                 if (product_exists && !available_for_sale)
                 {
-                    printf("\nThis product is not available for sale.\n\nDo you want to try again [y/n]? ");
+                    show_message(warning, "This product is not available for sale!", false, 1, 2);
+                    printf("Do you want to try again [y/n]? ");
                     fgets(buffer, sizeof(buffer), stdin);
                     sscanf(buffer, " %c", &choice);
 
@@ -2024,7 +2053,9 @@ void sell_product(int employee_id)
                     fgets(buffer, sizeof(buffer), stdin);
                     if (!sscanf(buffer, "%d", &quantity))
                     {
-                        printf("\nInvalid quantity!\n\nDo you want to try again [y/n]? ");
+                        show_message(warning, "Invalid quantity!", false, 1, 2);
+                        printf("Do you want to try again [y/n]? ");
+
                         fgets(buffer, sizeof(buffer), stdin);
                         sscanf(buffer, " %c", &choice);
 
@@ -2094,8 +2125,7 @@ void sell_product(int employee_id)
 
                             if (!tmp)
                             {
-                                perror("\nError occurred!");
-                                printf("\nAn error occurred. Press enter key to continue.");
+                                show_message(failure, "An error occurred!", true, 1, 2);
                                 getchar();
                                 return;
                             }
@@ -2135,7 +2165,7 @@ void sell_product(int employee_id)
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nSales cancelled. Press enter key to contnue.");
+        show_message(warning, "Sales cancelled!", true, 1, 2);
         free(existing_products);
         free(selling_products);
         getchar();
@@ -2154,7 +2184,7 @@ void sell_product(int employee_id)
         }
         else
         {
-            printf("\nInvalid discount. Press enter key to try again.\n");
+            show_message(warning, "Invalid discount!", true, 1, 2);
         }
     }
 
@@ -2173,13 +2203,13 @@ void sell_product(int employee_id)
         fgets(buffer, sizeof(buffer), stdin);
         if (!sscanf(buffer, "%f", &sales.tender))
         {
-            printf("\nInvalid amount!\n");
+            show_message(warning, "Invalid amount!", false, 1, 2);
         }
         else
         {
             if (sales.tender < sales.net_amount)
             {
-                printf("\nInsufficient amount!\n");
+                show_message(warning, "Insufficient amount!", false, 1, 2);
             }
             else
             {
@@ -2313,11 +2343,11 @@ void sell_product(int employee_id)
 
     if (!file_status)
     {
-        printf("\n\nSales couldn't be completed. Press enter key to continue.");
+        show_message(failure, "Sales couldn't be completed!", true, 2, 2);
     }
     else
     {
-        printf("\n\nSales successful. Press enter key to continue.");
+        show_message(success, "Sales successful!", true, 2, 2);
     }
 
     getchar();

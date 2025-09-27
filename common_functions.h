@@ -3,16 +3,30 @@
 #include <ctype.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #ifndef COMMON_FUNCTIONS_H
 #define COMMON_FUNCTIONS_H
 
 // variables
 const char app_name[30] = "Shop Master - Shop Management";
 
+enum MessageType
+{
+    info = 1,
+    success = 2,
+    failure = 4,
+    warning = 6,
+    standard = 7,
+};
+
 // functions declaration
-void common_clear_screen();
-void common_new_line(int);
-void common_header();
+void common_clear_screen();                                  // clear screen
+void common_new_line(int);                                   // new line
+void common_header();                                        // monnon header
+void show_message(enum MessageType, char *, bool, int, int); // show coloured message
 
 // function definitons
 // clear screen
@@ -73,6 +87,57 @@ void get_word_case(char *str)
                 str[i] = toupper(str[i]);
             }
         }
+    }
+}
+
+// show message
+void show_message(enum MessageType type, char *str, bool show_instruction, int preceding, int succeeding)
+{
+    // set color
+#ifdef _WIN32
+    // windows console colors (0-15)
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, type);
+#else
+    // ANSI colours for Linux/macOS
+    switch (type)
+    {
+    case 0: // default
+        printf("\033[0m");
+        break;
+    case 1: // failure :: red
+        printf("\033[31m");
+        break;
+    case 2: // success :: green
+        printf("\033[32m");
+        break;
+    case 4: // info :: blue
+        printf("\033[34m");
+        break;
+    default: // default || reset
+        printf("\033[0m");
+        break;
+    }
+#endif
+
+    common_new_line(preceding); // preceeding new line
+
+    printf("%s", str); // show string
+
+    common_new_line(succeeding); // succeeding new line
+
+// reset color
+#ifdef _WIN32
+    // windows console colors (0-15)
+    hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, standard);
+#else
+    printf("\033[37m");
+#endif
+
+    if (show_instruction)
+    {
+        printf("Press enter key to continue...");
     }
 }
 

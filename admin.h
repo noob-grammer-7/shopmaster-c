@@ -4,6 +4,9 @@
 #include <string.h>
 #include <conio.h>
 
+// user defined header files
+#include "common_functions.h"
+
 #ifndef ADMIN_H
 #define ADMIN_H
 
@@ -48,9 +51,11 @@ bool register_admin()
 
     if (!fp)
     {
-        printf("\nCouldn't register admin. Press enter key to continue.");
+        show_message(failure, "Couldn't register admin!", true, 0, 2);
         return registration_status;
     }
+
+    show_message(info, "Admin has not been registered yet!", false, 0, 2);
 
     printf("ADMIN REGISTRATION\n\n");
 
@@ -60,15 +65,15 @@ bool register_admin()
     printf("\nFirst name : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.first);
-    
+
     // get first name
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.last);
-    
+
     // conver to lower case
-    strlwr(admin.first);  
-    strlwr(admin.last); 
+    strlwr(admin.first);
+    strlwr(admin.last);
 
     registration_status = fwrite(&admin, sizeof(admin), 1, fp) == 1 ? true : false; // write to the file
 
@@ -91,7 +96,7 @@ bool log_in_admin()
 
     if (!admin_exists)
     {
-        printf("\nAdmin has not been registered yet. Press enter key to continue.");
+        show_message(info, "Admin has not been registered yet!", true, 0, 2);
         getchar();
         return login_status;
     }
@@ -113,7 +118,9 @@ bool log_in_admin()
 
         if (try_count < 3)
         {
-            printf("\nInvalid credentials!\n\nDo you want to try again [y/n]? ");
+            show_message(failure, "Invalid credentials!", false, 1, 2);
+            printf("Do you want to try again [y/n]? ");
+
             fgets(buffer, sizeof(buffer), stdin);
             sscanf(buffer, " %c", &choice);
 
@@ -169,7 +176,7 @@ void admin_profile_menu()
         case '4':
             return;
         default:
-            printf("\nInvalid choice! Press enter key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }
@@ -188,13 +195,13 @@ void show_admin_details()
     {
         printf("ADMIN DETAILS\n\n");
         view_admin_details(&admin); // view admin details
+        printf("Press any key to continue.");
     }
     else
     {
-        printf("\nCouln't find admin details. ");
+        show_message(warning, "Couldn't find admin details!", true, 1, 2);
     }
 
-    printf("Press enter key to continue.");
     getchar();
 }
 
@@ -210,6 +217,8 @@ void update_admin_details()
 
     common_header();
 
+    printf("ADMIN DETAILS\n\n");
+
     view_admin_details(&admin); // show old details
 
     printf("\nGETTING ADMIN'S NEW DETAILS\n\n");
@@ -224,12 +233,12 @@ void update_admin_details()
     printf("\nFirst name : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.first);
-    
+
     // lastname
     printf("\nLast name  : ");
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%s", admin.last);
-    
+
     // convert to lowercase
     strlwr(admin.first);
     strlwr(admin.last);
@@ -246,7 +255,7 @@ void update_admin_details()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("\nAdmin details updation cancelled. Press enter key to continue.");
+        show_message(warning, "Admin details updation cancelled!", true, 1, 2);
     }
     else
     {
@@ -254,17 +263,17 @@ void update_admin_details()
 
         if (!fp)
         {
-            printf("\nCouldn't update account details/ Press enter key to continue.");
+            show_message(failure, "Couldn't update account details!", true, 1, 2);
         }
         else
         {
             if (fwrite(&admin, sizeof(Admin), 1, fp))
             {
-                printf("\nAdmin details updated successfully. Press enter key to continue.");
+                show_message(success, "Admin details updated successfully!", true, 1, 2);
             }
             else
             {
-                printf("\nCouldn't update account details/ Press enter key to continue.");
+                show_message(failure, "Couldn't update account details!", true, 1, 2);
             }
         }
 
@@ -285,6 +294,8 @@ void update_admin_password()
 
     common_header();
 
+    printf("UPDATE ADMIN PASSWORD\n\n");
+
     // get old password
     printf("Enter old password : ");
     fgets(buffer, sizeof(buffer), stdin);
@@ -295,7 +306,7 @@ void update_admin_password()
 
     if (!adminExists)
     {
-        printf("\nCouldn't find admin account. Press enter key to continue.");
+        show_message(failure, "Couldn't find admin account!", true, 1, 2);
         getchar();
         return;
     }
@@ -303,7 +314,7 @@ void update_admin_password()
     // compare old password
     if (strcmp(password, admin.password) != 0)
     {
-        printf("\nInvalid password. Press enter key to continue.");
+        show_message(failure, "Invalid old password!", true, 1, 2);
         getchar();
         return;
     }
@@ -324,7 +335,7 @@ void update_admin_password()
     // check if new & old passwords are same
     if (strcmp(password, admin.password) == 0)
     {
-        printf("\nYou entered new password same as old one. Press enter key to go continue.");
+        show_message(failure, "You entered new password same as old one!", true, 1, 2);
         getchar();
         return;
     }
@@ -332,7 +343,7 @@ void update_admin_password()
     // new passwords must be same
     if (strcmp(password, password_confirmation) != 0)
     {
-        printf("\nNew passwords must be same!");
+        show_message(failure, "New passwords must be same!", true, 1, 2);
         getchar();
         return;
     }
@@ -344,17 +355,17 @@ void update_admin_password()
 
     if (!fp)
     {
-        printf("\nPassword could't be updated. Press enter key to continue.");
+        show_message(failure, "Password could't be updated!", true, 1, 2);
     }
     else
     {
         if (fwrite(&admin, sizeof(Admin), 1, fp) == 1)
         {
-            printf("\nPassword updated successfully. Press enter key to continue.");
+            show_message(success, "Password updated successfully.", true, 1, 2);
         }
         else
         {
-            printf("\nPassword could't be updated. Press enter key to continue.");
+            show_message(failure, "Password couldn't be updated.", true, 1, 2);
         }
     }
 
@@ -423,13 +434,13 @@ bool fetch_admin_credentials(Admin *admin)
 // view admin details
 void view_admin_details(Admin *admin)
 {
-    printf("Username : %s\n\n", admin->username);
-    printf("Password : %s\n\n", admin->password);
+    printf("Username    :: %s\n\n", admin->username);
+    printf("Password    :: %s\n\n", admin->password);
 
     capitalize_first_character(admin->first);
     capitalize_first_character(admin->last);
 
-    printf("Name     : %s %s\n\n", admin->first, admin->last);
+    printf("Name        :: %s %s\n\n", admin->first, admin->last);
 }
 
 #endif

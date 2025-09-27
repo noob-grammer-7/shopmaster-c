@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <conio.h>
 
+// user-defined header files
+#include "common_functions.h"
+
 #ifndef SHOP_H
 #define SHOP_H
 
@@ -68,7 +71,7 @@ void shop_menu()
         case '3':
             return;
         default:
-            printf("Invalid choice. Press enter key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }
@@ -105,6 +108,8 @@ bool register_shop()
 
     common_header();
 
+    show_message(info, "Shop has not been registered yet!", false, 0, 2);
+
     printf("SHOP REGISTRATION\n");
 
     get_shop_details(&shop); // get shop details
@@ -114,7 +119,7 @@ bool register_shop()
 
     if (!fp)
     {
-        printf("\nShop registration failed. Press enter key to go back.");
+        show_message(failure, "Shop registration failed!", true, 1, 2);
         getchar();
         return false;
     }
@@ -122,11 +127,11 @@ bool register_shop()
     if (fwrite(&shop, sizeof(Shop), 1, fp))
     {
         shop_registered = true;
-        printf("\nShop registered successfully. Press enter key to continue...");
+        show_message(success, "Shop registered successfully!", true, 1, 2);
     }
     else
     {
-        printf("\nShop registration failed. Press enter key to go back.");
+        show_message(failure, "Shop registration failed!", true, 1, 2);
     }
 
     fclose(fp);
@@ -149,13 +154,12 @@ void show_shop_details()
 
     if (!status)
     {
-        printf("Shop details not found. Press enter key to go back...");
+        show_message(warning, "Shop details not found!", true, 1, 2);
     }
     else
     {
         view_shop_details(&shop); // view shop details
-
-        printf("Press enter key to go back.");
+        printf("\nPress enter key to continue.");
     }
 
     getchar();
@@ -172,7 +176,10 @@ void update_shop_details()
     // show shop's old details
     common_header();
     fetch_shop_details(&shop); // fetch shop details
-    view_shop_details(&shop);  // view shop details
+
+    printf("SHOP'S OLD DETAILS\n\n");
+
+    view_shop_details(&shop); // view shop details
 
     // get shop's new details
     printf("\nGETTING SHOP'S NEW DETAILS\n");
@@ -190,7 +197,7 @@ void update_shop_details()
 
     if (choice != 'y' && choice != 'Y')
     {
-        printf("Shop details updation cancelled. Press enter key to go back...");
+        show_message(warning, "Shop details updation cancelled!", true, 1, 2);
         getchar();
         return;
     }
@@ -200,17 +207,17 @@ void update_shop_details()
 
     if (!fp)
     {
-        printf("Shop detail updation failed. Press enter key to go back.");
+        show_message(failure, "Shop detail updation failed!", true, 1, 2);
     }
     else
     {
         if (fwrite(&shop, sizeof(Shop), 1, fp))
         {
-            printf("\nShop details updated successfully. Press enter key to go back.");
+            show_message(success, "Shop details updated successfully!", true, 1, 2);
         }
         else
         {
-            printf("\nShop details updation failed. Press enter key to go back.");
+            show_message(failure, "Shop details updation failed!", true, 1, 2);
         }
         fclose(fp);
     }
@@ -254,7 +261,7 @@ void get_shop_details(Shop *ptr)
         }
         else
         {
-            printf("\nInvalid ward number! Enter again.\n");
+            show_message(warning, "Invalid ward number! Enter again.", false, 1, 1);
         }
     }
 
@@ -292,8 +299,7 @@ void get_shop_details(Shop *ptr)
         }
         else
         {
-            printf("\nInvalid Number! Press enter key to try again.");
-            getchar();
+            show_message(warning, "Invalid Number! Enter again.", false, 1, 1);
         }
     }
 
@@ -338,11 +344,11 @@ void view_shop_details(Shop *shop)
 
     get_word_case(shop->name);
 
-    printf("Name               : %s\n\n", shop->name);
-    printf("Address            : %s, %s - %d, %s\n\n", shop->tole_village, shop->vdc_municipality, shop->ward, shop->district);
-    printf("PAN                : %s\n\n", shop->pan);
-    printf("Contact Number     : %s\n\n", shop->contact_number);
-    printf("Currency           : %s\n\n", shop->currency);
+    printf("Name               :: %s\n\n", shop->name);
+    printf("Address            :: %s, %s - %d, %s\n\n", shop->tole_village, shop->vdc_municipality, shop->ward, shop->district);
+    printf("PAN                :: %s\n\n", shop->pan);
+    printf("Contact Number     :: %s\n\n", shop->contact_number);
+    printf("Currency           :: %s\n\n", shop->currency);
 }
 
 // get currency

@@ -15,7 +15,7 @@ typedef struct
 DateTime get_current_datetime();           // get current date & time
 void get_formatted_date(DateTime, char *); // get formatted date
 void get_formatted_time(DateTime, char *); // get formatted time
-void get_month_name(int, bool, char *);      // get month name
+void get_month_name(int, bool, char *);    // get month name
 
 // function definitions
 // get current date & time

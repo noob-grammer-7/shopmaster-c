@@ -46,14 +46,22 @@ int main()
             }
             else
             {
-                printf("\nLogin failed!\n");
+                show_message(failure, "Login failed!", true, 1, 2);
                 getchar();
                 break;
             }
         }
         else
         {
-            register_admin() ? printf("\nAdmin registration successful. Press enter key to login.") : printf("\nAdmin registration failed!");
+            if (register_admin())
+            {
+                show_message(success, "Admin registration successful.", true, 1, 2);
+            }
+            else
+            {
+                show_message(failure, "Admin registration failed!", true, 1, 2);
+            }
+
             getchar();
         }
     }
@@ -115,7 +123,7 @@ void admin_main_menu()
         case '7':
             exit(0);
         default:
-            printf("\nInvalid choice! Press enter key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }
@@ -176,13 +184,12 @@ void inventory_management_menu()
             update_product(); // update product details
             break;
         case '8':
-
             remove_product(); // remove product
             break;
         case '9':
             return;
         default:
-            printf("\nInvalid choice. Press enter key to try again.");
+            show_message(warning, "Invalid choice!", true, 1, 2);
             getchar();
         }
     }
