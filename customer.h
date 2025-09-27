@@ -91,14 +91,16 @@ void view_customers()
     common_header();
     printf("CUSTOMERS\n\n");
 
+    printf("------------------------------------------\n");
+    printf("%-8s %-12s %s\n", "S.N.", "Sales ID", "Name");
+    printf("------------------------------------------\n");
+
     if (customer_count == 0)
     {
         show_message(warning, "No customers found!", true, 0, 2);
         getchar();
         return;
     }
-
-    printf("%-8s %-12s %s\n", "S.N.", "Sales ID", "Name");
 
     for (i = 0; i < customer_count; i++)
     {
@@ -108,7 +110,8 @@ void view_customers()
         printf("%-8d %-12d %s %s\n", i + 1, customers[i].sales_id, customers[i].first, customers[i].last);
     }
 
-    printf("\nPress enter key to continue.");
+    printf("------------------------------------------\n\n");
+    printf("Press enter key to continue.");
 
     free(customers);
 
