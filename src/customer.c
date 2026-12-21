@@ -1,55 +1,25 @@
 #include <stdio.h>
-#include <stdbool.h>
-#include <conio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#ifndef CUSTOMER_H
-#define CUSTOMER_H
+#include "customer.h"
+#include "common.h"
 
-// variables
-char buffer[50];
-
-typedef struct
-{
-    int sales_id;
-    struct
-    {
-        char first[30];
-        char last[30];
-    };
-} Customer;
-
-// function initializations
-bool add_customer(Customer);                      // add customer
-void get_customer_details(Customer *);            // get customer details
-void show_customer_details(Customer *);           // show customer detail
-void view_customers();                            // view customers
-int fetch_customers(Customer **);                 // fetch customers
-bool fetch_customer_by_sales_id(int, Customer *); // fetch customer by sales id
-void delete_customer_menu();                      // delete customer menu
-bool delete_customer_by_sales_id(int);            // delete customer by sales id
-void search_customer_menu();                      // search customer menu
-
-// function definitions
 // add customer
 bool add_customer(Customer temp)
 {
     bool status = false;
 
-    FILE *fp = fopen("customers.txt", "ab");
+    FILE *fp = fopen(CUSTOMERS_FILE, "ab");
 
     if (!fp)
     {
         return false;
     }
 
-    if (fwrite(&temp, sizeof(Customer), 1, fp))
-    {
-        status = true;
-    }
+    status = fwrite(&temp, sizeof(Customer), 1, fp) == 1;
 
-    fclose(fp);
-
-    return status;
+    return fclose(fp) == 0 && status;
 }
 
 // get customer details
@@ -59,14 +29,16 @@ void get_customer_details(Customer *ptr)
 
     // first name
     printf("First name : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", ptr->first);
+    read_line(buffer, sizeof(buffer));
+    ptr->first[0] = '\0';
+    sscanf(buffer, "%29s", ptr->first);
     strlwr(ptr->first);
 
     // last name
     printf("\nLast name  : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", ptr->last);
+    read_line(buffer, sizeof(buffer));
+    ptr->last[0] = '\0';
+    sscanf(buffer, "%29s", ptr->last);
     strlwr(ptr->last);
 }
 
@@ -88,6 +60,8 @@ void view_customers()
 
     int i, customer_count = fetch_customers(&customers);
 
+    char full_name[61];
+
     common_header();
     printf("CUSTOMERS\n\n");
 
@@ -98,16 +72,16 @@ void view_customers()
     if (customer_count == 0)
     {
         show_message(warning, "No customers found!", true, 0, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     for (i = 0; i < customer_count; i++)
     {
-        capitalize_first_character(customers[i].first);
-        capitalize_first_character(customers[i].last);
+        sprintf(full_name, "%s %s", customers[i].first, customers[i].last);
+        get_word_case(full_name);
 
-        printf("%-8d %-12d %s %s\n", i + 1, customers[i].sales_id, customers[i].first, customers[i].last);
+        printf("%-8d %-12d %s\n", i + 1, customers[i].sales_id, full_name);
     }
 
     printf("------------------------------------------\n\n");
@@ -115,7 +89,7 @@ void view_customers()
 
     free(customers);
 
-    getchar();
+    wait_for_enter();
 }
 
 // fetch customers
@@ -126,7 +100,9 @@ int fetch_customers(Customer **customers)
 
     Customer *arr;
 
-    FILE *fp = fopen("customers.txt", "rb");
+    FILE *fp = fopen(CUSTOMERS_FILE, "rb");
+
+    *customers = NULL;
 
     if (!fp)
     {
@@ -137,13 +113,13 @@ int fetch_customers(Customer **customers)
     file_size = ftell(fp);  // get file size
     rewind(fp);             // move file pointer to the beginning of the file
 
-    if (file_size < 0)
+    customer_count = file_size > 0 ? (int)(file_size / (long)sizeof(Customer)) : 0;
+
+    if (customer_count == 0)
     {
         fclose(fp);
         return 0;
     }
-
-    customer_count = (size_t)file_size / sizeof(Customer);
 
     arr = malloc(customer_count * sizeof(Customer));
 
@@ -175,7 +151,7 @@ bool fetch_customer_by_sales_id(int id, Customer *ptr)
 
     Customer temp;
 
-    FILE *fp = fopen("customers.txt", "rb");
+    FILE *fp = fopen(CUSTOMERS_FILE, "rb");
 
     if (!fp)
     {
@@ -208,9 +184,8 @@ void delete_customer_menu()
 
     // get sales id
     printf("Enter sales id : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &id))
+    
+    if (!read_int(&id))
     {
         show_message(warning, "Invalid input!", true, 1, 2);
     }
@@ -225,7 +200,7 @@ void delete_customer_menu()
             show_message(failure, "Couldn't find customer.", true, 1, 2);
         }
     }
-    getchar();
+    wait_for_enter();
 }
 
 // delete customer by sales id
@@ -246,7 +221,13 @@ bool delete_customer_by_sales_id(int id)
 
     customer_count = fetch_customers(&customers); // fetch customers
 
-    fp_write = fopen("new_customers.txt", "wb");
+    fp_write = fopen(CUSTOMERS_TEMP_FILE, "wb");
+
+    if (!fp_write)
+    {
+        free(customers);
+        return false;
+    }
 
     for (i = 0; i < customer_count; i++)
     {
@@ -261,31 +242,15 @@ bool delete_customer_by_sales_id(int id)
     }
 
     fclose(fp_write);
+    free(customers);
 
     if (!deleted)
     {
+        remove(CUSTOMERS_TEMP_FILE);
         return false;
     }
 
-    deleted = false;
-
-    if (remove("customers.txt") == 0)
-    {
-        if (rename("new_customers.txt", "customers.txt") == 0)
-        {
-            deleted = true;
-        }
-        else
-        {
-            remove("new_customers.txt");
-        }
-    }
-    else
-    {
-        remove("new_customers.txt");
-    }
-
-    return deleted;
+    return replace_file(CUSTOMERS_TEMP_FILE, CUSTOMERS_FILE);
 }
 
 // search customer menu
@@ -302,12 +267,11 @@ void search_customer_menu()
 
     // get sales id
     printf("Enter the sales ID : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &id))
+    
+    if (!read_int(&id))
     {
         show_message(warning, "Invalid sales ID!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -316,7 +280,7 @@ void search_customer_menu()
     if (!status)
     {
         show_message(warning, "Couldn't find customer!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -326,7 +290,6 @@ void search_customer_menu()
 
     printf("\nPress enter key to continue.");
 
-    getchar();
+    wait_for_enter();
 }
 
-#endif

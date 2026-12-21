@@ -1,46 +1,9 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <stdbool.h>
-#include <conio.h>
+#include <string.h>
 
-#ifndef EMPLOYEE_H
-#define EMPLOYEE_H
-
-// variables
-char buffer[50];
-
-typedef struct
-{
-    int id;
-    bool isActive;
-    char username[30];
-    char password[30];
-    char contact_number[15];
-
-    struct
-    {
-        char first[10];
-        char last[10];
-    };
-} Employee;
-
-// functions
-void add_employee();                          // add employee
-void get_employee_details(Employee *);        // get employee details
-bool employee_username_existence(char[30]);   // check for the existence employee username
-int generate_employee_id();                   // generate employee id
-bool employee_id_existence(int id);           // check for the existence employee id
-int log_in_employee();                        // login
-void search_employee();                       // search employee
-void remove_employee();                       // remove employee
-void employee_profile(int);                   // employee profile
-void view_employee_details(bool, Employee *); // view employee
-void update_employee_details();               // update employee's details
-void update_employee_password();              // update employee's password
-bool fetch_employee(int, Employee *);         // fetch employee
-int fetch_employees(Employee **);             // fetch employees
-void view_employees();                        // view employees
+#include "employee.h"
+#include "common.h"
 
 // add employee
 void add_employee()
@@ -48,8 +11,7 @@ void add_employee()
     char choice;
     bool username_exists;
 
-    FILE *fp;
-    Employee employee;
+    Employee employee = {0}; // no leftover memory is written to the file
 
     common_header();
 
@@ -57,22 +19,36 @@ void add_employee()
 
     // get username
     printf("Enter username       : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", employee.username);
+    read_line(buffer, sizeof(buffer));
+    employee.username[0] = '\0';
+    sscanf(buffer, "%29s", employee.username);
+
+    if (employee.username[0] == '\0')
+    {
+        show_message(warning, "Username can't be empty!", true, 1, 2);
+        wait_for_enter();
+        return;
+    }
 
     username_exists = employee_username_existence(employee.username); // check for the existence of the username
 
     if (username_exists)
     {
         show_message(failure, "Sorry, this username is already taken!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     // get password
     printf("\nEnter password       : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", employee.password);
+    read_password(employee.password, sizeof(employee.password));
+
+    if (employee.password[0] == '\0')
+    {
+        show_message(warning, "Password can't be empty!", true, 1, 2);
+        wait_for_enter();
+        return;
+    }
 
     get_employee_details(&employee); // get other details
 
@@ -82,28 +58,21 @@ void add_employee()
 
     // ask for final choice :: add || abort
     printf("Do you want to add this employee [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(warning, "Adding employee cancelled.", true, 1, 2);
-        getchar();
-        return;
-    }
-
-    fp = fopen("employees.txt", "ab");
-
-    if (!fp)
-    {
-        perror("\nAn error occurred!");
-        getchar();
+        wait_for_enter();
         return;
     }
 
     employee.id = generate_employee_id(); // generate unique employee id
+    employee.isActive = true;
 
-    if (fwrite(&employee, sizeof(Employee), 1, fp))
+    if (append_employee(&employee))
     {
         show_message(success, "New employee added successfully.", true, 1, 2);
     }
@@ -112,9 +81,7 @@ void add_employee()
         show_message(failure, "Employee couldn't be added!", true, 1, 2);
     }
 
-    fclose(fp);
-
-    getchar();
+    wait_for_enter();
 }
 
 // get employee details
@@ -122,24 +89,25 @@ void get_employee_details(Employee *employee)
 {
     // first name
     printf("\nEnter first name     : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", employee->first);
+    read_line(buffer, sizeof(buffer));
+    employee->first[0] = '\0';
+    sscanf(buffer, "%9s", employee->first);
     strlwr(employee->first);
 
     // last name
     printf("\nEnter last name      : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", employee->last);
+    read_line(buffer, sizeof(buffer));
+    employee->last[0] = '\0';
+    sscanf(buffer, "%9s", employee->last);
     strlwr(employee->last);
 
     // contact number
     printf("\nEnter contact number : ");
-    fgets(employee->contact_number, sizeof(employee->contact_number), stdin);
-    employee->contact_number[strcspn(employee->contact_number, "\n")] = '\0';
+    read_line(employee->contact_number, sizeof(employee->contact_number));
 }
 
 // check for the existence of the employee username
-bool employee_username_existence(char new_username[30])
+bool employee_username_existence(char *new_username)
 {
     Employee *employees = NULL;
 
@@ -225,15 +193,15 @@ int log_in_employee()
     int i, id = 0, try_count = 0, employees_count;
     bool employee_existence = false;
 
-    Employee employee, *employees;
+    Employee employee, *employees = NULL;
 
     employees_count = fetch_employees(&employees); // fetch all employees
 
     if (employees_count == 0)
     {
         common_header();
-        show_message(warning, "System has not been set yet!", false, 1, 2);
-        getchar();
+        show_message(warning, "System has not been set yet!", true, 1, 2);
+        wait_for_enter();
         return id;
     }
 
@@ -246,15 +214,14 @@ int log_in_employee()
 
         // get username
         printf("Username : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%s", employee.username);
+        read_line(buffer, sizeof(buffer));
+        employee.username[0] = '\0';
+        sscanf(buffer, "%29s", employee.username);
         employee.username[strcspn(employee.username, "\n")] = '\0';
 
         // get password
         printf("\nPassword : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, "%s", employee.password);
-        employee.password[strcspn(employee.password, "\n")] = '\0';
+        read_password(employee.password, sizeof(employee.password));
 
         for (i = 0; i < employees_count; i++)
         {
@@ -277,7 +244,8 @@ int log_in_employee()
             if (try_count < 3)
             {
                 printf("Do you want to try again [y/n]? ");
-                fgets(buffer, sizeof(buffer), stdin);
+                choice = '\0';
+                read_line(buffer, sizeof(buffer));
                 sscanf(buffer, " %c", &choice);
 
                 if (choice != 'y' && choice != 'Y')
@@ -288,12 +256,15 @@ int log_in_employee()
             else
             {
                 show_message(failure, "You entered your credentials incorrectly 3 times.", false, 1, 2);
-                show_message(info, "Exiting the program.", false, 1, 2);
-                getchar();
+                show_message(info, "Exiting the program.", true, 1, 2);
+                free(employees);
+                wait_for_enter();
                 exit(1);
             }
         }
     }
+
+    free(employees);
 
     return id;
 }
@@ -310,9 +281,8 @@ void search_employee()
     printf("SEARCH EMPLOYEE\n\n");
 
     printf("Enter the employee id to search : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &emp_id))
+    
+    if (!read_int(&emp_id))
     {
         show_message(warning, "Invalid employee ID!", true, 1, 2);
     }
@@ -335,17 +305,16 @@ void search_employee()
         }
     }
 
-    getchar();
+    wait_for_enter();
 }
 
 // remove employee account
 void remove_employee()
 {
     char choice;
-    int i, employee_count, employee_id;
+    int i, j, employee_count, employee_id;
     bool id_exists = false;
 
-    FILE *fp_old, *fp_new;
     Employee employee, *employees = NULL;
 
     employee_count = fetch_employees(&employees);
@@ -357,14 +326,13 @@ void remove_employee()
     if (employee_count == 0)
     {
         show_message(info, "No employee has been added yet!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     printf("\nEnter employee id to remove : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &employee_id))
+    
+    if (!read_int(&employee_id))
     {
         show_message(failure, "Invalid employee ID!", true, 1, 2);
     }
@@ -376,7 +344,7 @@ void remove_employee()
         {
             show_message(warning, "Couldn't find employee with the provided ID!", true, 1, 2);
             free(employees);
-            getchar();
+            wait_for_enter();
             return;
         }
 
@@ -387,72 +355,40 @@ void remove_employee()
         view_employee_details(false, &employee);
 
         printf("Are you sure you want to remove this emplopyee [y/n]? ");
-        fgets(buffer, sizeof(buffer), stdin);
+        choice = '\0';
+        read_line(buffer, sizeof(buffer));
         sscanf(buffer, " %c", &choice);
 
         if (choice != 'y' && choice != 'Y')
         {
             show_message(warning, "Employment removal cancelled!", true, 1, 2);
             free(employees);
-            getchar();
+            wait_for_enter();
             return;
         }
 
-        // delete employee account
-        fp_old = fopen("employees.txt", "rb");
-        fp_new = fopen("new_employees.txt", "wb");
-
-        if (!fp_old || !fp_new)
+        // delete employee account :: drop it from the list, then save the list
+        for (i = 0, j = 0; i < employee_count; i++)
         {
-            if (fp_old)
+            if (employees[i].id != employee_id)
             {
-                fclose(fp_old);
-            }
-
-            if (fp_new)
-            {
-                fclose(fp_new);
-            }
-
-            show_message(failure, "Couldn't remove product!", true, 1, 2);
-            getchar();
-            return;
-        }
-
-        for (i = 0; i < employee_count; i++)
-        {
-            if (employee_id != (employees + i)->id)
-            {
-                fwrite(employees + i, sizeof(Employee), 1, fp_new);
+                employees[j++] = employees[i];
             }
         }
 
-        fclose(fp_old);
-        fclose(fp_new);
-
-        // delete old file
-        if (remove("employees.txt") == 0)
+        if (save_employees(employees, j))
         {
-            // rename new file same as old file
-            if (rename("new_employees.txt", "employees.txt") == 0)
-            {
-                show_message(success, "Employee removed successfully!", true, 1, 2);
-            }
-            else
-            {
-                show_message(failure, "Couldn't remove an employee!", true, 1, 2);
-            }
+            show_message(success, "Employee removed successfully!", true, 1, 2);
         }
         else
         {
-            remove("new_employees.txt"); // remove new file
             show_message(failure, "Couldn't remove an employee!", true, 1, 2);
         }
-
-        free(employees);
     }
 
-    getchar();
+    free(employees);
+
+    wait_for_enter();
 }
 
 // employee profile
@@ -478,7 +414,7 @@ void employee_profile(int id)
         show_message(warning, "Couldn't find your details!", true, 1, 2);
     }
 
-    getchar();
+    wait_for_enter();
 }
 
 // view employee
@@ -505,7 +441,6 @@ void update_employee_details()
     int i, employee_count, employee_id;
     bool id_exists, username_exists;
 
-    FILE *fp_old, *fp_new;
     Employee old_employee, *employees = NULL;
 
     employee_count = fetch_employees(&employees); // fetch all employees and count the number
@@ -517,18 +452,17 @@ void update_employee_details()
     if (employee_count == 0)
     {
         show_message(info, "No employees has been added yet!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     printf("\nEnter an employee ID to update : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &employee_id))
+    
+    if (!read_int(&employee_id))
     {
         show_message(warning, "Invalid employee ID!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -539,7 +473,7 @@ void update_employee_details()
     {
         show_message(warning, "Couldn't find employee ID!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -551,31 +485,41 @@ void update_employee_details()
 
     // ask for admin's choice
     printf("Are you sure you want to update the details of this employee [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(warning, "Employee detail updation cancelled!", true, 1, 2);
-        getchar();
+        free(employees);
+        wait_for_enter();
         return;
     }
 
     printf("\nGETTING NEW DETAILS\n\n");
 
-    // get employee details
-    printf("Enter username       : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", old_employee.username);
-    old_employee.username[strcspn(old_employee.username, "\n")] = '\0';
+    // get employee details :: blank username keeps the current one
+    printf("Enter username [%s] : ", old_employee.username);
+    read_line(buffer, sizeof(buffer));
+    sscanf(buffer, "%29s", old_employee.username); // left unchanged on blank input
 
-    username_exists = employee_username_existence(old_employee.username);
+    // only a username taken by *another* employee is a conflict
+    username_exists = false;
+    for (i = 0; i < employee_count; i++)
+    {
+        if (employees[i].id != employee_id && strcmp(employees[i].username, old_employee.username) == 0)
+        {
+            username_exists = true;
+            break;
+        }
+    }
 
     if (username_exists)
     {
         show_message(failure, "This username is not available.", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -583,74 +527,40 @@ void update_employee_details()
 
     // ask if the user want to update password
     printf("\nAre you sure you want to update employee details [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(warning, "Employee detail updatation cancelled.", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     // proceed detail updation
-    fp_old = fopen("employees.txt", "rb");
-    fp_new = fopen("new_employees.txt", "wb");
-
-    if (!fp_old || !fp_new)
+    for (i = 0; i < employee_count; i++)
     {
-        if (fp_old)
+        if (employees[i].id == employee_id)
         {
-            fclose(fp_old);
+            employees[i] = old_employee;
+            break;
         }
+    }
 
-        if (fp_new)
-        {
-            fclose(fp_new);
-        }
-
-        show_message(failure, "Couldn't update employee password!", true, 1, 2);
+    if (save_employees(employees, employee_count))
+    {
+        show_message(success, "Employee details updated successfully.", true, 1, 2);
     }
     else
     {
-        for (i = 0; i < employee_count; i++)
-        {
-            if (employee_id != (employees + i)->id) // copy only the unmateched employee account
-            {
-                fwrite(employees + i, sizeof(Employee), 1, fp_new);
-            }
-            else
-            {
-                fwrite(&old_employee, sizeof(Employee), 1, fp_new);
-            }
-        }
-
-        fclose(fp_old);
-        fclose(fp_new);
-
-        if (remove("employees.txt") == 0) // delete old file
-        {
-            // rename new file same as old file
-            if (rename("new_employees.txt", "employees.txt") == 0)
-            {
-                show_message(success, "Employee details updated successfully.", true, 1, 2);
-            }
-            else
-            {
-                show_message(failure, "Employee details couldn't be updated!", true, 1, 2);
-            }
-        }
-        else
-        {
-            remove("new_employees.txt"); // remove new file
-            show_message(failure, "Employee details couldn't be updated", true, 1, 2);
-        }
+        show_message(failure, "Employee details couldn't be updated!", true, 1, 2);
     }
 
     free(employees);
 
-    getchar();
+    wait_for_enter();
 }
 
 // change employee password
@@ -659,8 +569,6 @@ void update_employee_password()
     char choice, new_password[30];
     int i, employee_count, employee_id;
     bool id_exists = false;
-
-    FILE *fp_old, *fp_new;
 
     Employee old_employee, *employees = NULL;
 
@@ -673,18 +581,17 @@ void update_employee_password()
     if (employee_count == 0)
     {
         show_message(warning, "No employees has been added yet!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     printf("\nEnter an employee ID to update : ");
-    fgets(buffer, sizeof(buffer), stdin);
-
-    if (!sscanf(buffer, "%d", &employee_id))
+    
+    if (!read_int(&employee_id))
     {
-        printf("\nInvalid employee ID.");
+        show_message(warning, "Invalid employee ID!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -694,7 +601,7 @@ void update_employee_password()
     {
         show_message(warning, "Couldn't find employee with this ID!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -706,14 +613,15 @@ void update_employee_password()
 
     // ask for user's choice
     printf("Are you sure you want to update the password of this employee [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(info, "Employee password updation cancelled!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -721,81 +629,52 @@ void update_employee_password()
 
     // get new password
     printf("\nEnter new password : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", new_password);
+    read_password(new_password, sizeof(new_password));
+
+    if (new_password[0] == '\0')
+    {
+        show_message(warning, "Password can't be empty!", true, 1, 2);
+        free(employees);
+        wait_for_enter();
+        return;
+    }
 
     // ask if the user want to update password
     printf("\nAre you sure you want to update password [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(warning, "Employee password updation cancelled!", true, 1, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     // proceed password updation
-    fp_old = fopen("employees.txt", "rb");
-    fp_new = fopen("new_employees.txt", "wb");
-
-    if (!fp_old || !fp_new)
+    for (i = 0; i < employee_count; i++)
     {
-        if (fp_old)
+        if (employees[i].id == employee_id)
         {
-            fclose(fp_old);
+            strcpy(employees[i].password, new_password); // copy new password
+            break;
         }
+    }
 
-        if (fp_new)
-        {
-            fclose(fp_new);
-        }
-
-        show_message(failure, "Couldn't update employee password.", true, 1, 2);
+    if (save_employees(employees, employee_count))
+    {
+        show_message(success, "Employee account password updated successfully.", true, 1, 2);
     }
     else
     {
-        for (i = 0; i < employee_count; i++)
-        {
-            if (employee_id != (employees + i)->id) // copy only the unmateched employee account
-            {
-                fwrite(employees + i, sizeof(Employee), 1, fp_new);
-            }
-            else
-            {
-                strcpy((employees + i)->password, new_password); // copy new password
-                fwrite(employees + i, sizeof(Employee), 1, fp_new);
-            }
-        }
-
-        fclose(fp_old);
-        fclose(fp_new);
-
-        // delete old file
-        if (remove("employees.txt") != 0)
-        {
-            remove("new_employees.txt"); // remove new file
-            show_message(failure, "Employee account password couldn't be updated!", true, 1, 2);
-        }
-        else
-        {
-            // rename new file same as old file
-            if (rename("new_employees.txt", "employees.txt") != 0)
-            {
-                show_message(failure, "Employee account password couldn't be updated!", true, 1, 2);
-            }
-            else
-            {
-                show_message(success, "Employee account password updated successfully.", true, 1, 2);
-            }
-        }
+        show_message(failure, "Employee account password couldn't be updated!", true, 1, 2);
     }
 
     free(employees);
 
-    getchar();
+    wait_for_enter();
 }
 
 // fetch employee
@@ -805,7 +684,7 @@ bool fetch_employee(int id, Employee *emp)
 
     Employee temp;
 
-    FILE *fp = fopen("employees.txt", "rb");
+    FILE *fp = fopen(EMPLOYEES_FILE, "rb");
 
     if (!fp)
     {
@@ -817,6 +696,7 @@ bool fetch_employee(int id, Employee *emp)
         if (temp.id == id)
         {
             employee_found = true;
+            decrypt_password(temp.password, sizeof(temp.password));
             *emp = temp;
             break;
         }
@@ -830,42 +710,112 @@ bool fetch_employee(int id, Employee *emp)
 // fetch all employee
 int fetch_employees(Employee **employees)
 {
-    int employee_count = 0;
+    long file_size;
+    int i, employee_count;
 
-    Employee *tmp;
+    Employee *temp;
 
-    FILE *fp = fopen("employees.txt", "rb");
+    FILE *fp = fopen(EMPLOYEES_FILE, "rb");
+
+    *employees = NULL;
 
     if (!fp)
     {
         return 0;
     }
 
-    *employees = NULL; // start with NULL
+    fseek(fp, 0, SEEK_END);
+    file_size = ftell(fp);
+    rewind(fp);
 
-    while (1)
+    employee_count = file_size > 0 ? (int)(file_size / (long)sizeof(Employee)) : 0;
+
+    if (employee_count == 0)
     {
-        tmp = realloc(*employees, (employee_count + 1) * sizeof(Employee));
-
-        if (!tmp)
-        {
-            fclose(fp);
-            return 0;
-        }
-
-        *employees = tmp;
-
-        if (!fread(&(*employees)[employee_count], sizeof(Employee), 1, fp))
-        {
-            break; // reached EOF or error
-        }
-
-        employee_count++;
+        fclose(fp);
+        return 0;
     }
+
+    temp = malloc(employee_count * sizeof(Employee));
+
+    if (!temp)
+    {
+        fclose(fp);
+        return 0;
+    }
+
+    employee_count = (int)fread(temp, sizeof(Employee), employee_count, fp);
 
     fclose(fp);
 
+    if (employee_count == 0)
+    {
+        free(temp);
+        return 0;
+    }
+
+    for (i = 0; i < employee_count; i++)
+    {
+        decrypt_password(temp[i].password, sizeof(temp[i].password));
+    }
+
+    *employees = temp;
+
     return employee_count;
+}
+
+// write one employee record (password encrypted) to a file
+static bool write_employee(const Employee *employee, FILE *fp)
+{
+    Employee record = *employee;
+
+    encrypt_password(record.password, sizeof(record.password));
+
+    return fwrite(&record, sizeof(Employee), 1, fp) == 1;
+}
+
+// add an employee record to the end of the employee file
+bool append_employee(const Employee *employee)
+{
+    bool saved;
+
+    FILE *fp = fopen(EMPLOYEES_FILE, "ab");
+
+    if (!fp)
+    {
+        return false;
+    }
+
+    saved = write_employee(employee, fp);
+
+    return fclose(fp) == 0 && saved;
+}
+
+// rewrite the employee file with exactly these employees
+bool save_employees(const Employee *employees, int employee_count)
+{
+    int i;
+    bool saved = true;
+
+    FILE *fp = fopen(EMPLOYEES_TEMP_FILE, "wb");
+
+    if (!fp)
+    {
+        return false;
+    }
+
+    for (i = 0; i < employee_count && saved; i++)
+    {
+        saved = write_employee(&employees[i], fp);
+    }
+
+    if (fclose(fp) != 0 || !saved)
+    {
+        remove(EMPLOYEES_TEMP_FILE);
+        return false;
+    }
+
+    return replace_file(EMPLOYEES_TEMP_FILE, EMPLOYEES_FILE);
 }
 
 // view employees
@@ -887,7 +837,7 @@ void view_employees()
     {
         show_message(info, "No employees has been added yet!", true, 0, 2);
         free(employees);
-        getchar();
+        wait_for_enter();
         return;
     }
 
@@ -913,7 +863,6 @@ void view_employees()
 
     free(employees);
 
-    getchar();
+    wait_for_enter();
 }
 
-#endif

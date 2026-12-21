@@ -1,23 +1,9 @@
 #include <time.h>
+#include <stdio.h>
 #include <string.h>
 
-#ifndef DATE_TIME_H
-#define DATE_TIME_H
+#include "date_time.h"
 
-// variables
-typedef struct
-{
-    int year, month, day;
-    int hour, minute, second;
-} DateTime;
-
-// function declaration
-DateTime get_current_datetime();           // get current date & time
-void get_formatted_date(DateTime, char *); // get formatted date
-void get_formatted_time(DateTime, char *); // get formatted time
-void get_month_name(int, bool, char *);    // get month name
-
-// function definitions
 // get current date & time
 DateTime get_current_datetime()
 {
@@ -37,58 +23,22 @@ DateTime get_current_datetime()
     return dt;
 }
 
-// get formatted date
+// get formatted date, e.g. "Jan 5, 2025"
 void get_formatted_date(DateTime date_time, char *str)
 {
-    switch (date_time.month)
-    {
-    case 1:
-        strcpy(str, "Jan");
-        break;
-    case 2:
-        strcpy(str, "Feb");
-        break;
-    case 3:
-        strcpy(str, "Mar");
-        break;
-    case 4:
-        strcpy(str, "Apr");
-        break;
-    case 5:
-        strcpy(str, "May");
-        break;
-    case 6:
-        strcpy(str, "Jun");
-        break;
-    case 7:
-        strcpy(str, "Jul");
-        break;
-    case 8:
-        strcpy(str, "Aug");
-        break;
-    case 9:
-        strcpy(str, "Sep");
-        break;
-    case 10:
-        strcpy(str, "Oct");
-        break;
-    case 11:
-        strcpy(str, "Nov");
-        break;
-    case 12:
-        strcpy(str, "Dec");
-        break;
-    default:
-        strcpy(str, "-");
-    }
+    char month[10];
 
-    sprintf(str, "%s %d, %d", str, date_time.day, date_time.year);
+    get_month_name(date_time.month, true, month);
+
+    sprintf(str, "%s %d, %d", month, date_time.day, date_time.year);
 }
 
-// get formatted time
+// get formatted time, e.g. "09:05:03 PM"
 void get_formatted_time(DateTime data, char *str)
 {
-    sprintf(str, "%d:%d:%d %s", data.hour <= 12 ? data.hour : data.hour - 12, data.minute, data.second, data.hour <= 12 ? "AM" : "PM");
+    int hour = data.hour % 12;
+
+    sprintf(str, "%02d:%02d:%02d %s", hour == 0 ? 12 : hour, data.minute, data.second, data.hour < 12 ? "AM" : "PM");
 }
 
 // get month name
@@ -127,7 +77,7 @@ void get_month_name(int number, bool short_format, char *name)
         strcpy(name, short_format ? "Oct" : "October");
         break;
     case 11:
-        strcpy(name, short_format ? "Nov" : "Novemeber");
+        strcpy(name, short_format ? "Nov" : "November");
         break;
     case 12:
         strcpy(name, short_format ? "Dec" : "December");
@@ -137,4 +87,17 @@ void get_month_name(int number, bool short_format, char *name)
     }
 }
 
-#endif
+// number of days in a month (year, month 1-12), leap years included
+int days_in_month(int year, int month)
+{
+    static const int days[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+
+    if (month < 1 || month > 12)
+    {
+        return 0;
+    }
+
+    return (month == 2 && leap) ? 29 : days[month - 1];
+}
+

@@ -1,11 +1,9 @@
-# ignore all output folder
+# build output
 **/output/
-
-# ignore .exe files
 *.exe
-
-#ignore .txt files
+*.o
 *.txt
+*.dat
 
 # ignore vscode editor setting
 .vscode

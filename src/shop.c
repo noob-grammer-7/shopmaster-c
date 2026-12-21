@@ -1,38 +1,10 @@
-#include <stdbool.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <conio.h>
+#include <string.h>
+#include <ctype.h>
 
-// user-defined header files
-#include "common_functions.h"
-
-#ifndef SHOP_H
-#define SHOP_H
-
-char buffer[50];
-
-// variables
-typedef struct
-{
-    char name[40], contact_number[15], currency[5], pan[20];
-    struct Address
-    {
-        int ward;
-        char tole_village[20], vdc_municipality[20], district[20];
-    };
-} Shop;
-
-// main functions
-void shop_menu();                // shop menu
-bool check_shop_registration();  // check for shop registration
-bool register_shop();            // shop registration
-void show_shop_details();        // show shop details
-void update_shop_details();      // update shop details
-void get_shop_details(Shop *);   // get shop details
-bool fetch_shop_details(Shop *); // fetch shop details
-void view_shop_details(Shop *);  // view shop details
-bool get_currency(char *);       // get currency
+#include "shop.h"
+#include "common.h"
 
 // shop menu
 void shop_menu()
@@ -57,8 +29,7 @@ void shop_menu()
         }
 
         printf("Your choice [1-3] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -72,7 +43,7 @@ void shop_menu()
             return;
         default:
             show_message(warning, "Invalid choice!", true, 1, 2);
-            getchar();
+            wait_for_enter();
         }
     }
 }
@@ -84,7 +55,7 @@ bool check_shop_registration()
 
     Shop shop;
 
-    FILE *fp = fopen("shop.txt", "rb");
+    FILE *fp = fopen(SHOP_FILE, "rb");
 
     if (fp)
     {
@@ -101,8 +72,7 @@ bool check_shop_registration()
 // register shop
 bool register_shop()
 {
-    FILE *fp;
-    Shop shop;
+    Shop shop = {0}; // no leftover memory is written to the file
 
     bool shop_registered = false;
 
@@ -115,16 +85,7 @@ bool register_shop()
     get_shop_details(&shop); // get shop details
 
     // save shop details in a file
-    fp = fopen("shop.txt", "wb");
-
-    if (!fp)
-    {
-        show_message(failure, "Shop registration failed!", true, 1, 2);
-        getchar();
-        return false;
-    }
-
-    if (fwrite(&shop, sizeof(Shop), 1, fp))
+    if (save_shop(&shop))
     {
         shop_registered = true;
         show_message(success, "Shop registered successfully!", true, 1, 2);
@@ -134,9 +95,7 @@ bool register_shop()
         show_message(failure, "Shop registration failed!", true, 1, 2);
     }
 
-    fclose(fp);
-
-    getchar();
+    wait_for_enter();
 
     return shop_registered;
 }
@@ -162,7 +121,7 @@ void show_shop_details()
         printf("\nPress enter key to continue.");
     }
 
-    getchar();
+    wait_for_enter();
 }
 
 // update shop detail
@@ -170,12 +129,17 @@ void update_shop_details()
 {
     char choice;
 
-    FILE *fp;
     Shop shop;
 
     // show shop's old details
     common_header();
-    fetch_shop_details(&shop); // fetch shop details
+
+    if (!fetch_shop_details(&shop)) // fetch shop details
+    {
+        show_message(warning, "Shop details not found!", true, 0, 2);
+        wait_for_enter();
+        return;
+    }
 
     printf("SHOP'S OLD DETAILS\n\n");
 
@@ -192,37 +156,28 @@ void update_shop_details()
 
     // ask user for updation confirmation
     printf("Are you sure you want to update the shop details [y/n]? ");
-    fgets(buffer, sizeof(buffer), stdin);
+    choice = '\0';
+    read_line(buffer, sizeof(buffer));
     sscanf(buffer, " %c", &choice);
 
     if (choice != 'y' && choice != 'Y')
     {
         show_message(warning, "Shop details updation cancelled!", true, 1, 2);
-        getchar();
+        wait_for_enter();
         return;
     }
 
     // proceed shop detail updation
-    fp = fopen("shop.txt", "wb");
-
-    if (!fp)
+    if (save_shop(&shop))
     {
-        show_message(failure, "Shop detail updation failed!", true, 1, 2);
+        show_message(success, "Shop details updated successfully!", true, 1, 2);
     }
     else
     {
-        if (fwrite(&shop, sizeof(Shop), 1, fp))
-        {
-            show_message(success, "Shop details updated successfully!", true, 1, 2);
-        }
-        else
-        {
-            show_message(failure, "Shop details updation failed!", true, 1, 2);
-        }
-        fclose(fp);
+        show_message(failure, "Shop details updation failed!", true, 1, 2);
     }
 
-    getchar();
+    wait_for_enter();
 }
 
 // get shop details
@@ -233,29 +188,25 @@ void get_shop_details(Shop *ptr)
 
     // name
     printf("\nName                : ");
-    fgets(ptr->name, sizeof(ptr->name), stdin);
-    ptr->name[strcspn(ptr->name, "\n")] = '\0';
+    read_line(ptr->name, sizeof(ptr->name));
     strlwr(ptr->name);
 
     // address :: tole/village
     printf("\nTole/Village        : ");
-    fgets(ptr->tole_village, sizeof(ptr->tole_village), stdin);
-    ptr->tole_village[strcspn(ptr->tole_village, "\n")] = '\0';
+    read_line(ptr->tole_village, sizeof(ptr->tole_village));
     strlwr(ptr->tole_village);
 
     // address :: municipality
     printf("\nVDC/Municipality    : ");
-    fgets(ptr->vdc_municipality, sizeof(ptr->vdc_municipality), stdin);
-    ptr->vdc_municipality[strcspn(ptr->vdc_municipality, "\n")] = '\0';
+    read_line(ptr->vdc_municipality, sizeof(ptr->vdc_municipality));
     strlwr(ptr->vdc_municipality); // convert to lowercase
 
     // address :: ward
     while (1)
     {
         printf("\nWard                : ");
-        fgets(buffer, sizeof(buffer), stdin);
 
-        if (sscanf(buffer, "%d", &ptr->ward))
+        if (read_int(&ptr->ward) && ptr->ward > 0)
         {
             break;
         }
@@ -267,8 +218,7 @@ void get_shop_details(Shop *ptr)
 
     // address :: district
     printf("\nDistrict            : ");
-    fgets(ptr->district, sizeof(ptr->district), stdin);
-    ptr->district[strcspn(ptr->district, "\n")] = '\0';
+    read_line(ptr->district, sizeof(ptr->district));
     strlwr(ptr->district); // convert to lowercase
 
     // pan
@@ -279,13 +229,18 @@ void get_shop_details(Shop *ptr)
         valid_pan = true;
 
         printf("\nPAN                 : ");
-        fgets(buffer, sizeof(buffer), stdin);
+        read_line(buffer, sizeof(buffer));
 
         buffer[strcspn(buffer, "\n")] = '\0'; // remove trailing newline
 
+        if (buffer[0] == '\0' || strlen(buffer) >= sizeof(ptr->pan))
+        {
+            valid_pan = false;
+        }
+
         for (i = 0; buffer[i] != '\0'; i++)
         {
-            if (!isdigit(buffer[i]))
+            if (!isdigit((unsigned char)buffer[i]))
             {
                 valid_pan = false;
                 break;
@@ -294,7 +249,8 @@ void get_shop_details(Shop *ptr)
 
         if (valid_pan)
         {
-            sscanf(buffer, "%s", ptr->pan);
+            ptr->pan[0] = '\0';
+            sscanf(buffer, "%19s", ptr->pan);
             break;
         }
         else
@@ -305,14 +261,21 @@ void get_shop_details(Shop *ptr)
 
     // address :: contact number
     printf("\nContact Number      : ");
-    fgets(ptr->contact_number, sizeof(ptr->contact_number), stdin);
-    ptr->contact_number[strcspn(ptr->contact_number, "\n")] = '\0';
+    read_line(ptr->contact_number, sizeof(ptr->contact_number));
 
-    // address :: currency
-    printf("\nCurrency            : ");
-    fgets(buffer, sizeof(buffer), stdin);
-    sscanf(buffer, "%s", ptr->currency);
-    ptr->currency[strcspn(ptr->currency, "\n")] = '\0';
+    // currency :: required, e.g. NPR
+    do
+    {
+        printf("\nCurrency            : ");
+        read_line(buffer, sizeof(buffer));
+        ptr->currency[0] = '\0';
+        sscanf(buffer, "%4s", ptr->currency);
+
+        if (ptr->currency[0] == '\0')
+        {
+            show_message(warning, "Currency can't be empty! Enter again.", false, 1, 1);
+        }
+    } while (ptr->currency[0] == '\0');
     strupr(ptr->currency);
 }
 
@@ -321,7 +284,7 @@ bool fetch_shop_details(Shop *ptr)
 {
     bool shop_fetched = false;
 
-    FILE *fp = fopen("shop.txt", "rb");
+    FILE *fp = fopen(SHOP_FILE, "rb");
 
     if (fp)
     {
@@ -333,6 +296,29 @@ bool fetch_shop_details(Shop *ptr)
     }
 
     return shop_fetched;
+}
+
+// save shop details
+bool save_shop(const Shop *shop)
+{
+    bool saved;
+
+    FILE *fp = fopen(SHOP_TEMP_FILE, "wb");
+
+    if (!fp)
+    {
+        return false;
+    }
+
+    saved = fwrite(shop, sizeof(Shop), 1, fp) == 1;
+
+    if (fclose(fp) != 0 || !saved)
+    {
+        remove(SHOP_TEMP_FILE);
+        return false;
+    }
+
+    return replace_file(SHOP_TEMP_FILE, SHOP_FILE); // the old file is kept if writing fails
 }
 
 // view shop details
@@ -356,7 +342,7 @@ bool get_currency(char *currency)
 {
     Shop shop;
 
-    FILE *fp = fopen("shop.txt", "rb");
+    FILE *fp = fopen(SHOP_FILE, "rb");
 
     if (!fp)
     {
@@ -378,4 +364,3 @@ bool get_currency(char *currency)
     return true;
 }
 
-#endif

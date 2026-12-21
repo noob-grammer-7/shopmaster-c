@@ -1,20 +1,14 @@
 #include <stdio.h>
-#include <stdbool.h>
-#include <string.h>
-#include <ctype.h>
+#include <stdlib.h>
 #include <time.h>
-#include <conio.h>
 
 // user defined header file
-#include "common_functions.h"
+#include "common.h"
 #include "admin.h"
 #include "employee.h"
 #include "customer.h"
 #include "inventory.h"
 #include "shop.h"
-
-// variables
-char buffer[50];
 
 // menus
 void admin_main_menu();           // main menu
@@ -27,6 +21,13 @@ void customer_management_menu();  // customer management menu
 int main()
 {
     srand(time(NULL));
+
+    if (!ensure_data_dir()) // all data files live in the data folder
+    {
+        show_message(failure, "Couldn't create or open the \"" DATA_DIR "\" folder. Run the program from the project root.", true, 0, 2);
+        wait_for_enter();
+        return 1;
+    }
 
     while (1)
     {
@@ -47,7 +48,7 @@ int main()
             else
             {
                 show_message(failure, "Login failed!", true, 1, 2);
-                getchar();
+                wait_for_enter();
                 break;
             }
         }
@@ -62,7 +63,7 @@ int main()
                 show_message(failure, "Admin registration failed!", true, 1, 2);
             }
 
-            getchar();
+            wait_for_enter();
         }
     }
 
@@ -96,9 +97,8 @@ void admin_main_menu()
         }
 
         // get user input
-        printf("\nYour choice [1-6] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        printf("\nYour choice [1-7] : ");
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -124,7 +124,7 @@ void admin_main_menu()
             exit(0);
         default:
             show_message(warning, "Invalid choice!", true, 1, 2);
-            getchar();
+            wait_for_enter();
         }
     }
 }
@@ -156,9 +156,8 @@ void inventory_management_menu()
             common_show_option(i + 1, options[i]);
         }
 
-        printf("\nYour choice [1-8] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        printf("\nYour choice [1-9] : ");
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -190,7 +189,7 @@ void inventory_management_menu()
             return;
         default:
             show_message(warning, "Invalid choice!", true, 1, 2);
-            getchar();
+            wait_for_enter();
         }
     }
 }
@@ -221,8 +220,7 @@ void reporting_and_search_menu()
         }
 
         printf("\nYour choice [1-6] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -244,8 +242,8 @@ void reporting_and_search_menu()
         case '6':
             return;
         default:
-            printf("\nInvalid choice. Press enter key to try again.");
-            getchar();
+            show_message(warning, "Invalid choice!", true, 1, 2);
+            wait_for_enter();
         }
     }
 }
@@ -276,8 +274,7 @@ void employee_management_menu()
         }
 
         printf("\nYour choice [1-7] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -302,8 +299,8 @@ void employee_management_menu()
         case '7':
             return;
         default:
-            printf("\nInvalid choice! Press enter key to try again.");
-            getchar();
+            show_message(warning, "Invalid choice!", true, 1, 2);
+            wait_for_enter();
         }
     }
 }
@@ -332,8 +329,7 @@ void customer_management_menu()
         }
 
         printf("Your choice [1-3] : ");
-        fgets(buffer, sizeof(buffer), stdin);
-        sscanf(buffer, " %c", &choice);
+        choice = read_menu_choice();
 
         switch (choice)
         {
@@ -349,10 +345,8 @@ void customer_management_menu()
         case '3':
             return;
         default:
-            printf("\nInvalid choice. Press enter key to try again.");
-            getchar();
+            show_message(warning, "Invalid choice!", true, 1, 2);
+            wait_for_enter();
         }
     }
-
-    getchar();
 }
